@@ -774,7 +774,31 @@ body.in-settings .view{padding-bottom:36px;}
    ========================================================= */
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !/(^|\.)doubao\.link$/.test(location.hostname)) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js').catch(function () { /* 静默失败，不影响页面 */ });
+    navigator.serviceWorker.register('./sw.js?v=2026-12-30.4').then(function (reg) {
+      // 有新版就让它立刻接管并重载，保证每台设备跑的是同一版页面
+      if (reg.update) reg.update();
+      reg.addEventListener('updatefound', function () {
+        var nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', function () {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+            try { nw.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+          }
+        });
+      });
+      var lastChk = 0;
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) return;
+        if (Date.now() - lastChk < 300000) return;   // 5 分钟内最多查一次
+        lastChk = Date.now();
+        if (reg.update) reg.update();
+      });
+    }).catch(function () { /* 静默失败，不影响页面 */ });
+    var reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (reloaded) return; reloaded = true;
+      location.reload();
+    });
   });
 }
 </script>
@@ -787,6 +811,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/(^|\.)do
 
 /* ---------- 常量 ---------- */
 const STORE_KEY = 'jiacai.db.v1';
+const BUILD = '2026-12-30.4';   // 版本戳：两台设备显示不一样时，先比这个（设置 → 账号管理 → 云端那一行）
 const ITEM_CATS = ['食材','预制菜','零食','酒水饮料'];
 // 食材再细分六类：粮油米面 / 调味料 / 蔬菜豆制品 / 肉禽水产 / 水果 / 干货
 const FOOD_SUBS = ['粮油米面','调味料','蔬菜豆制品','肉禽水产','水果','干货'];
@@ -1512,7 +1537,7 @@ async function pushPrefs(){
     const res = await withTimeout(fetch(normBase(SYNC.url) + '/rest/v1/family_state?on_conflict=id', {
       method: 'POST',
       headers: sHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
-      body: JSON.stringify([{ id: fid, data: prefsBody(), updated_at: new Date().toISOString() }])
+      body: JSON.stringify([{ id: fid, data: prefsBody(), updated_at: syncTs() }])
     }));
     if(!res.ok){ const t = await res.text(); throw new Error(friendlyErr(res.status, t)); }
     SYNC.prefsDirty = false; saveSyncCfg();
@@ -5515,6 +5540,13 @@ function settingsBodyHTML(){
           <button class="btn small ghost" onclick="runDiag()">🧪 测试连接</button>
           <button class="btn small ghost" onclick="refreshSync()">🔄 立即刷新</button>
         </div>
+        <div style="height:8px"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn small ghost" onclick="forcePullOverwrite()">📥 按云端覆盖本机</button>
+          <button class="btn small ghost" onclick="forcePushOverwrite()">📤 用本机覆盖云端</button>
+          <button class="btn small ghost" onclick="hardRefresh()">🧯 强制更新页面</button>
+        </div>
+        <div class="hint">两台设备看到的不一样时：先在两边看「版本」号是否相同；不同就各点一次「强制更新页面」。版本相同还对不上，就用「按云端覆盖本机」把落后的那台拉齐（不删任何云端数据）。</div>
         <div class="hint">建表 / 授权 SQL 只有第一次搭 Supabase 时用得上；「测试连接」会把真实 HTTP 状态和报错原文原样摊开，不美化、不遮掩。</div>
         <div id="sy_diag" style="display:none;margin-top:10px;padding:10px;border-radius:10px;background:#f7f7f8;font:12px/1.65 ui-monospace,Menlo,Consolas,monospace;color:#333;white-space:pre-wrap;word-break:break-all"></div>
       </div>
@@ -5882,7 +5914,7 @@ function resetAll(){
 const SYNC_KEY = 'jiacai.sync.v1';
 // dirty=true 表示「本机有还没上传的改动」，只有它才会触发上传；
 // 版本一律用云端的 updated_at 对齐，不拿本机时钟和服务器时钟比大小
-let SYNC = { url:'', key:'', fid:'', acc:'', ver:null, lastSeen:'', enabled:false, dirty:false, prefsDirty:false };
+let SYNC = { url:'', key:'', fid:'', acc:'', ver:null, lastSeen:'', enabled:false, dirty:false, prefsDirty:false, skew:0 };
 let syncBusy = false, pushTimer = null, syncTimer = null, suppressPush = false;
 let syncHold = false;   // 登录 / 拉取过程中挂起上传，避免本机旧数据抢先覆盖云端
 
@@ -5942,6 +5974,21 @@ function loadSyncCfg(){
   if(SYNC.fid && !FID_RE.test(SYNC.fid)) SYNC.fid = '';
   saveSyncCfg();
 }
+/* ---------- 时间基准：一律以服务器为准 ----------
+   手机/电脑的本机时钟可能比真实时间差几分钟。如果拿本机时间当 updated_at，
+   另一台设备的比较就会出错（本机时钟快的那台会一直认为「云端没变」，永远拉不到别人的改动）。
+   → 写库时用校正过的时间，读库时用服务器返回的 updated_at 作为 lastSeen。 */
+function noteServerDate(res){
+  try{
+    const d = res && res.headers && res.headers.get('date');
+    const t = d ? Date.parse(d) : 0;
+    if(t) SYNC.skew = t - Date.now();       // 服务器比我快多少
+  }catch(e){}
+}
+function syncTs(extra){
+  return new Date(Date.now() + (SYNC.skew || 0) + (extra || 0)).toISOString();
+}
+
 function saveSyncCfg(){
   try{ localStorage.setItem(SYNC_KEY, JSON.stringify(SYNC)); }catch(e){}
 }
@@ -6110,7 +6157,7 @@ function setSyncState(kind, msg){
 
 function syncStatusText(msg){
   if(!syncReady() && !prefsReady()){
-    return '库存、菜单、点菜现在还只存在这台设备上。<br>登录账号、绑好家庭码之后，家人在自己手机上填同一个家庭码就能共用同一份数据。';
+    return '页面版本：<b>' + esc(BUILD) + '</b><br>库存、菜单、点菜现在还只存在这台设备上。<br>登录账号、绑好家庭码之后，家人在自己手机上填同一个家庭码就能共用同一份数据。';
   }
   let s = '云端：<b>' + esc(normBase(SYNC.url).replace(/^https?:\/\//, '')) + '</b><br>';
   s += '账号：' + (PREFS.acc ? '<b>' + esc(PREFS.acc) + '</b>（个性化设置跟着账号走）' : '未登录（设置只在本机）') + '<br>';
@@ -6121,7 +6168,8 @@ function syncStatusText(msg){
     s += '还没绑定家庭码：库存菜单只留在这台设备上<br>';
   }
   s += '密钥类型：' + esc(keyKind(cleanKey(SYNC.key))) + '（' + cleanKey(SYNC.key).length + ' 字符）<br>';
-  s += '上次同步：' + (SYNC.lastSeen ? esc(new Date(SYNC.lastSeen).toLocaleString('zh-CN')) : '还没同步过');
+  s += '上次同步：' + (SYNC.lastSeen ? esc(new Date(SYNC.lastSeen).toLocaleString('zh-CN')) : '还没同步过')
+     + ' · 版本 <b>' + esc(BUILD) + '</b>';
   try{
     const st = imageStats();
     s += '<br>当前家庭数据体积：约 <b>' + fmtBytes(utf8Bytes(JSON.stringify(packDB()))) + '</b>'
@@ -6142,7 +6190,7 @@ async function syncPush(){
   if(syncHold) return 'held';        // 登录 / 拉取期间不许反向覆盖云端
   if(syncBusy) return 'busy';
   syncBusy = true; setSyncState('busy');
-  const ts = new Date().toISOString();
+  const ts = syncTs();
   try{
     const res = await withTimeout(fetch(normBase(SYNC.url) + '/rest/v1/family_state?on_conflict=id', {
       method: 'POST',
@@ -6153,7 +6201,11 @@ async function syncPush(){
       const txt = await res.text();
       throw new Error(friendlyErr(res.status, txt));
     }
-    SYNC.lastSeen = ts; SYNC.dirty = false; saveSyncCfg();
+    noteServerDate(res);
+    // 以服务器写回的 updated_at 为准，别用本机的 ts（本机时钟可能不准）
+    let echo = '';
+    try{ const j = await res.json(); echo = (j && j[0] && j[0].updated_at) || ''; }catch(e){}
+    SYNC.lastSeen = echo || ts; SYNC.dirty = false; saveSyncCfg();
     setSyncState('ok');
     return 'pushed';
   }catch(err){
@@ -6173,7 +6225,7 @@ function flushPushNow(){
   if(!syncReady() || suppressPush || syncHold || syncBusy) return 'skip';
   if(!SYNC.dirty) return 'clean';
   clearTimeout(pushTimer); pushTimer = null;
-  const ts = new Date().toISOString();
+  const ts = syncTs();
   let body;
   try{ body = JSON.stringify([{ id: SYNC.fid, data: packDB(), updated_at: ts }]); }
   catch(e){ return 'error'; }
@@ -6186,7 +6238,10 @@ function flushPushNow(){
   if(size < 48 * 1024) opt.keepalive = true;      // 小包才值得托付给 keepalive
   try{
     fetch(normBase(SYNC.url) + '/rest/v1/family_state?on_conflict=id', opt).then((res)=>{
-      if(res && res.ok){ SYNC.lastSeen = ts; SYNC.dirty = false; saveSyncCfg(); }
+      if(res && res.ok){
+        noteServerDate(res);
+        SYNC.lastSeen = ts; SYNC.dirty = false; saveSyncCfg();
+      }
     }).catch(()=>{});
   }catch(e){ return 'error'; }
   return 'sent';
@@ -6215,6 +6270,7 @@ async function syncPull(silent){
       const txt = await head.text();
       throw new Error(friendlyErr(head.status, txt));
     }
+    noteServerDate(head);       // 每次拉取都顺手校准本机时钟
     const hrows = await head.json();
 
     if(!hrows || !hrows.length){
@@ -6234,7 +6290,9 @@ async function syncPull(silent){
     const seenTs = Date.parse(SYNC.lastSeen || '') || 0;
 
     // 情形一：云端就是这台设备上次同步完的那一版 → 只有本机有未上传的改动才上传
-    if(seenTs && remoteTs <= seenTs + 999){
+    //   用「两边差值」判断，不再用「云端更小就算没变」：本机时钟一旦偏差，
+    //   后者会让这台设备永远认为云端没更新（跨设备显示不一致的主要来源）
+    if(seenTs && Math.abs(remoteTs - seenTs) <= 2500){
       syncBusy = false;
       if(SYNC.dirty) return await syncPush();
       setSyncState('ok');
@@ -6242,7 +6300,15 @@ async function syncPull(silent){
     }
 
     // 情形二：其余情况（新设备 / 刚登录把 lastSeen 清空了 / 别的手机改过云端）
-    //   一律「云端优先」：下载整包并覆盖本机，绝不再拿本机缓存去覆盖账号数据
+    //   下载前先把本机没上传的改动推上去，否则刚改的东西会被云端旧包盖掉
+    if(SYNC.dirty){
+      syncBusy = false;
+      const pr = await syncPush();
+      syncBusy = true;
+      if(pr === 'pushed'){ syncBusy = false; setSyncState('ok'); return 'pushed'; }
+      if(pr === 'error'){ syncBusy = false; setSyncState('err'); return 'error'; }
+    }
+    //   然后「云端优先」：下载整包并覆盖本机，绝不再拿本机缓存去覆盖账号数据
     const res = await withTimeout(fetch(base + '&select=id,data,updated_at', { headers: sHeaders() }));
     if(!res.ok){
       const txt = await res.text();
@@ -6317,6 +6383,40 @@ function initSync(){
     if(PREFS.acc) pullPrefs(true);
     syncPull(true);
   });
+}
+
+/* 页面代码换了新版本，但手机可能还在跑旧的缓存（PWA / Service Worker）
+   → 清缓存 + 注销 SW + 重载。只动页面文件，绝不动 localStorage 里的数据 */
+async function hardRefresh(){
+  toast('正在清缓存并重新加载…', 1800);
+  try{
+    if(window.caches){ const ks = await caches.keys(); await Promise.all(ks.map(k=>caches.delete(k))); }
+    if(navigator.serviceWorker){
+      const rs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(rs.map(r=>r.unregister()));
+    }
+  }catch(e){ console.warn(e); }
+  location.reload();
+}
+
+/* 两台设备数据不一致时的两条「一锤定音」通道 */
+async function forcePullOverwrite(){
+  if(!syncReady()){ toast('还没登录或没连云端，没法拉', 2200); return; }
+  if(!confirm('用云端的版本覆盖这台设备上的库存、菜单、计划、采购（含照片）？\n本机这一版会被替换掉。')) return;
+  SYNC.dirty = false; SYNC.lastSeen = ''; saveSyncCfg();
+  const r = await syncPull(false);
+  renderAll();
+  if(r === 'applied') toast('已按云端版本覆盖本机', 2400);
+  else if(r === 'same' || r === 'empty') toast('云端没有更新的数据，本机保持不变', 2400);
+  else toast('拉取失败：检查网络再试', 2600);
+}
+async function forcePushOverwrite(){
+  if(!syncReady()){ toast('还没登录或没连云端，没法传', 2200); return; }
+  if(!confirm('把这台设备现在的数据上传成云端最新？\n其它设备下次刷新后会变成这一份。')) return;
+  SYNC.dirty = true; saveSyncCfg();
+  const r = await syncPush();
+  if(r === 'pushed') toast('已用本机数据覆盖云端', 2400);
+  else toast('上传失败：检查网络再试', 2600);
 }
 
 /* ---------- 云同步面板已拆进「设置 → 账号管理」：账号 / 云同步连接 / 数据管理 / 连接维护
