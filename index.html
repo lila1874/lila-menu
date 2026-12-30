@@ -776,7 +776,7 @@ body.in-settings .view{padding-bottom:36px;}
    ========================================================= */
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !/(^|\.)doubao\.link$/.test(location.hostname)) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=2026-12-30.5').then(function (reg) {
+    navigator.serviceWorker.register('./sw.js?v=2026-12-30.6').then(function (reg) {
       // 有新版就让它立刻接管并重载，保证每台设备跑的是同一版页面
       if (reg.update) reg.update();
       reg.addEventListener('updatefound', function () {
@@ -813,7 +813,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/(^|\.)do
 
 /* ---------- 常量 ---------- */
 const STORE_KEY = 'jiacai.db.v1';
-const BUILD = '2026-12-30.5';   // 版本戳：两台设备显示不一样时，先比这个（设置 → 账号管理 → 云端那一行）
+const BUILD = '2026-12-30.6';   // 版本戳：两台设备显示不一样时，先比这个（设置 → 账号管理 → 云端那一行）
 const ITEM_CATS = ['食材','预制菜','零食','酒水饮料'];
 // 食材再细分六类：粮油米面 / 调味料 / 蔬菜豆制品 / 肉禽水产 / 水果 / 干货
 const FOOD_SUBS = ['粮油米面','调味料','蔬菜豆制品','肉禽水产','水果','干货'];
@@ -973,6 +973,54 @@ function humansOfItem(it){ return (Number(it && it.qty) || 0) * portionSizeOf(it
 function stripPreSuffix(n){
   return normName(n).replace(/(预制包|预制菜|半成品|料理包|速食包|自热锅|速冻|冷冻包|预制)$/,'');
 }
+/* 「1 根≈200g」这类换算：内置常见食材的单件重量，条目上填了 item.pieceGram 就以条目为准。
+   没有换算的，同名不同单位各算各的，还会明确告诉你「单位对不上」，不会假装够。 */
+const PIECE_GRAMS = {
+  '黄瓜':200,'番茄':150,'西红柿':150,'土豆':200,'洋葱':150,'胡萝卜':120,'青椒':100,'尖椒':60,'线椒':40,
+  '茄子':250,'西葫芦':250,'南瓜':800,'冬瓜':1000,'大白菜':1000,'白菜':1000,'娃娃菜':300,'生菜':300,
+  '油菜':300,'菠菜':250,'芹菜':400,'豆角':300,'西兰花':400,'花菜':500,'莲藕':400,'山药':300,'白萝卜':400,
+  '玉米':250,'红薯':250,'芋头':200,'冬笋':200,'芦笋':20,'秋葵':15,'苦瓜':250,'丝瓜':200,'莴笋':300,
+  '鸡蛋':50,'鸭蛋':60,'鹌鹑蛋':10,'苹果':200,'梨':250,'橙子':200,'橘子':120,'香蕉':120,'柠檬':80,
+  '桃':200,'猕猴桃':100,'草莓':15,'葡萄':5,'西瓜':3000,'菠萝':1000,'芒果':200,'火龙果':400,'柚子':1000,
+  '葱':10,'小葱':10,'香葱':10,'大葱':80,'蒜':5,'大蒜':5,'姜':15,'小米椒':3,'干辣椒':2,'香菜':5,'韭菜':20,
+  '香菇':20,'蘑菇':20,'杏鲍菇':50,'金针菇':150,'木耳':3,'银耳':5,'红枣':5,'枸杞':1,
+  '豆腐':400,'豆腐干':30,'面包':30,'馒头':80,'饺子':15,'汤圆':15,'春卷':30,'鸡翅':50,'鸡腿':120,
+  '排骨':30,'五花肉':500,'鸡胸肉':250,'虾':10,'虾仁':8,'蛤蜊':10,'鱿鱼':200,'带鱼':200,'小米':1,'米':1
+};
+function pieceGramOf(name, unit){
+  const conv = (DB && DB.conv) || {};
+  const nm = normName(name), u = String(unit || '').trim();
+  if(Number(conv[nm + '|' + u]) > 0) return Number(conv[nm + '|' + u]);
+  if(Number(conv[nm]) > 0) return Number(conv[nm]);
+  const hit = (DB && Array.isArray(DB.items)) ? DB.items.find(x=>x && Number(x.pieceGram) > 0 && normName(x.name) === nm) : null;
+  if(hit) return Number(hit.pieceGram);
+  const g = PIECE_GRAMS[String(name || '').trim()];
+  return g > 0 ? Number(g) : null;
+}
+/* 库存条目 → 可比的量（个/根 → 克） */
+function convSupply(it){
+  const dim = dimOf(it.unit);
+  const qty = Number(it.qty) || 0;
+  if(dim.indexOf('count:') === 0){
+    const g = Number(it.pieceGram) > 0 ? Number(it.pieceGram) : pieceGramOf(it.name, it.unit);
+    if(g) return { dim:'mass', base: qty * g, equiv:{ per:g, from:String(it.unit||'').trim(), name:it.name } };
+    return { dim, base:qty, equiv:null };
+  }
+  const b = toBase(qty, it.unit);
+  return { dim, base:(b == null ? qty : b), equiv:null };
+}
+/* 配方需求 → 可比的量（个/根 → 克） */
+function convDemand(name, qty, unit){
+  const dim = dimOf(unit);
+  if(dim.indexOf('count:') === 0){
+    const g = pieceGramOf(name, unit);
+    if(g) return { dim:'mass', base: qty * g, equiv:{ per:g, from:String(unit||'').trim(), name:name } };
+    return { dim, base:qty, equiv:null };
+  }
+  const b = toBase(qty, unit);
+  return { dim, base:(b == null ? qty : b), equiv:null };
+}
+
 function dimOf(unit){
   const u = String(unit || '').trim();
   if(/^(g|克|kg|千克|公斤|斤|两)$/.test(u)) return 'mass';
@@ -2186,12 +2234,19 @@ function ingStatus(ing){
   if(dl != null && dl < 0) return {ok:false, item, needTxt, haveTxt:item.qty+item.unit, reason:'已过期'};
   if(item.qty <= 0) return {ok:false, item, needTxt, haveTxt:'0'+item.unit, reason:'已用完'};
   if(ing.qty > 0){
-    const a = toBase(ing.qty, ing.unit);
-    const b = toBase(item.qty, item.unit);
-    if(a != null && b != null){
-      if(b < a) return {ok:false, item, needTxt, haveTxt:item.qty+item.unit, reason:'不够'};
-    }else if(ing.unit === item.unit){
-      if(item.qty < ing.qty) return {ok:false, item, needTxt, haveTxt:item.qty+item.unit, reason:'不够'};
+    const a = convDemand(ing.name, Number(ing.qty) || 0, ing.unit);
+    const b = convSupply(item);
+    if(a.dim === b.dim){
+      if(b.base < a.base){
+        return {ok:false, item, needTxt, haveTxt:(item.qty+item.unit) + (b.equiv ? '（≈' + round(b.base) + 'g）' : ''), reason:'不够'};
+      }
+    }else{
+      const ra = toBase(ing.qty, ing.unit), rb = toBase(item.qty, item.unit);
+      if(ra != null && rb != null){
+        if(rb < ra) return {ok:false, item, needTxt, haveTxt:item.qty+item.unit, reason:'不够'};
+      }else if(ing.unit === item.unit){
+        if(item.qty < ing.qty) return {ok:false, item, needTxt, haveTxt:item.qty+item.unit, reason:'不够'};
+      }
     }
   }
   return {ok:true, item, needTxt, haveTxt:item.qty+item.unit, reason:''};
@@ -2447,7 +2502,7 @@ function renderStock(){
         occ = `<span class="badge ok">计划占用 ${round(penc.preUsed[it.id])} 人份</span>`;
       }else if(penc.foodUsed && penc.foodUsed[it.id] && penc.foodUsed[it.id].base > 0){
         const u = penc.foodUsed[it.id];
-        occ = `<span class="badge ok">计划占用 ${round(fromDim(u.base, it.unit))}${esc(it.unit)}</span>`;
+        occ = `<span class="badge ok">计划占用 ${u.equiv ? (round(u.base) + 'g') : (round(fromDim(u.base, it.unit)) + esc(it.unit))}</span>`;
       }
     }
     const dl = daysLeft(it.expire);
@@ -2470,7 +2525,10 @@ function renderStock(){
       <div class="body">
         <div class="name">${esc(it.name)}${it.note?`<span class="sub">${esc(it.note)}</span>`:''}</div>
         <div class="meta">
-          <span class="qty">${it.qty}${esc(it.unit)}</span>
+          <span class="qty">${it.qty}${esc(it.unit)}${(function(){
+            const cv = convSupply(it);
+            return (cv.equiv && cv.base > 0) ? `<span style="color:var(--ink3);font-weight:400">（≈${round(cv.base)}g）</span>` : '';
+          })()}</span>
           <span class="tag ${STORAGE_TAG[it.storage]||''}">${esc(it.storage)}</span>
           ${drinkTagHTML(it)}
           ${badge}${occ}
@@ -3514,12 +3572,12 @@ function buildSupply(){
     if(qty <= 0) return;
     const dl = daysLeft(it.expire);
     if(dl != null && dl < 0) return;                 // 过期的不算可用
-    const d = toDim(qty, it.unit);
+    const d = convSupply(it);
     if(!(d.base > 0)) return;
     const k = normName(it.name) + '|' + d.dim;
     let p = food.get(k);
     if(!p){ p = { name:it.name, unit:it.unit, dim:d.dim, parts:[], total:0 }; food.set(k, p); }
-    p.parts.push({ left:d.base, used:0, dim:d.dim, itemId:it.id, expire: it.expire || '9999-12-31' });
+    p.parts.push({ left:d.base, used:0, dim:d.dim, itemId:it.id, equiv:d.equiv || null, expire: it.expire || '9999-12-31' });
     p.total += d.base;
   });
   food.forEach(p=>p.parts.sort((a,b)=>String(a.expire).localeCompare(String(b.expire))));
@@ -3556,11 +3614,14 @@ function ledger(days){
   const foodNeed = new Map();            // normName|dim -> {..need, short, kind, dishes:Set}
   const preNeed = new Map();             // 预制菜 id -> {item, needHumans, shortHumans, dishes:Set}
 
-  const touchFood = (ing, base, kind, dishName)=>{
-    const dim = dimOf(ing.unit);
-    const k = normName(ing.name) + '|' + dim;
+  const touchFood = (ing, base, kind, dishName, equiv)=>{
+    const dim = dimOf(ing.unit);                 // 展示用：配方原本写的单位
+    const conv = convDemand(ing.name, 0, ing.unit);
+    const useDim = conv.equiv ? 'mass' : dim;    // 有换算就并到克
+    const k = normName(ing.name) + '|' + useDim;
     let r = foodNeed.get(k);
-    if(!r){ r = { key:k, name:String(ing.name).trim(), unit:ing.unit || '', dim, need:0, short:0, kind:'opt', dishes:new Set() }; foodNeed.set(k, r); }
+    if(!r){ r = { key:k, name:String(ing.name).trim(), unit:ing.unit || '', dim:useDim, need:0, short:0, kind:'opt', dishes:new Set(), equiv:null }; foodNeed.set(k, r); }
+    if(conv.equiv && !r.equiv) r.equiv = conv.equiv;
     r.need += base;
     if(kind === 'must') r.kind = 'must';
     else if(kind === 'alt' && r.kind !== 'must') r.kind = 'alt';
@@ -3624,7 +3685,7 @@ function ledger(days){
       let done = false;
       arr.forEach(ing=>{
         if(done) return;
-        const need0 = toDim((Number(ing.qty) || 0) * k, ing.unit);
+        const need0 = convDemand(ing.name, (Number(ing.qty) || 0) * k, ing.unit);
         if(!(need0.base > 0)) return;
         const p = food.get(normName(ing.name) + '|' + need0.dim);
         if(partsLeft(p) >= need0.base){
@@ -3636,7 +3697,7 @@ function ledger(days){
       if(done) return;
       let best = null, bestBase = 0, bestShort = Infinity, bestP = null, bestDim = '';
       arr.forEach(ing=>{
-        const need0 = toDim((Number(ing.qty) || 0) * k, ing.unit);
+        const need0 = convDemand(ing.name, (Number(ing.qty) || 0) * k, ing.unit);
         if(!(need0.base > 0)) return;
         const p = food.get(normName(ing.name) + '|' + need0.dim);
         const short = Math.max(0, need0.base - partsLeft(p));
@@ -3652,7 +3713,7 @@ function ledger(days){
     });
 
     plain.forEach(ing=>{
-      const need0 = toDim((Number(ing.qty) || 0) * k, ing.unit);
+      const need0 = convDemand(ing.name, (Number(ing.qty) || 0) * k, ing.unit);
       if(!(need0.base > 0)) return;
       const kind = (ing.need === 'opt') ? 'opt' : 'must';
       const p = food.get(normName(ing.name) + '|' + need0.dim);
@@ -3677,9 +3738,9 @@ function ledger(days){
   const foodRows = [];
   foodNeed.forEach(r=>{
     const p = food.get(r.key);
-    foodRows.push({ key:'i:' + r.key, name:r.name, unit:r.unit, dim:r.dim,
+    foodRows.push({ key:'i:' + r.key, name:r.name, unit:(r.equiv ? 'g' : r.unit), srcUnit:r.unit, dim:r.dim,
       need:r.need, short:Math.min(r.short, r.need), have:(p ? p.total : 0),
-      kind:r.kind, dishes:Array.from(r.dishes) });
+      equiv:r.equiv || null, kind:r.kind, dishes:Array.from(r.dishes) });
   });
   const preRows = [], preUsed = {};
   preNeed.forEach(r=>{
@@ -3694,7 +3755,7 @@ function ledger(days){
   const foodUsed = {};
   food.forEach(p=>p.parts.forEach(part=>{
     if(part.used > 0){
-      const r = foodUsed[part.itemId] || (foodUsed[part.itemId] = { base:0, dim:part.dim });
+      const r = foodUsed[part.itemId] || (foodUsed[part.itemId] = { base:0, dim:part.dim, equiv:part.equiv || null });
       r.base += part.used;
     }
   }));
@@ -3717,13 +3778,32 @@ function shopNeeds(){
     if(!(r.short > 0)) return;
     const item = findStockItem(r.name);
     const shortQty = fromDim(r.short, r.unit);
+    let buy = '';
+    const eq = r.equiv || (function(){
+      // 需求是克、库存是按「根/个」记的 → 反过来用同一套换算给个买几根的说法
+      if(!item || r.dim !== 'mass') return null;
+      const cv = convSupply(item);
+      return cv.equiv || null;
+    })();
+    if(eq && eq.per > 0){
+      const n = Math.ceil((r.short / eq.per) - 1e-9);
+      buy = '≈ 买 ' + n + eq.from + '（1' + eq.from + '≈' + round(eq.per) + 'g）';
+    }
+    // 同名的东西用不同单位记着、又没填换算 → 这份库存算不进这笔账，直接讲明白
+    let reason = r.have > 0 ? '不够' : '没有';
+    let haveTxt = r.have > 0 ? (round(fromDim(r.have, r.unit)) + (r.unit || '')) : '没有';
+    const other = (DB.items || []).find(x=>x && x.cat !== '预制菜' && normName(x.name) === normName(r.name) && convSupply(x).dim !== r.dim);
+    if(!(r.have > 0) && other){
+      reason = '单位对不上';
+      haveTxt = other.qty + (other.unit || '');
+    }
     rows.push({
       key: normName(r.name), name: r.name, unit: r.unit,
       needTxt: round(fromDim(r.need, r.unit)) + (r.unit || ''),
-      haveTxt: r.have > 0 ? (round(fromDim(r.have, r.unit)) + (r.unit || '')) : '没有',
+      haveTxt: haveTxt,
       shortTxt: round(shortQty) + (r.unit || ''),
-      buyTxt: '',
-      reason: r.have > 0 ? '不够' : '没有',
+      buyTxt: buy,
+      reason: reason,
       cat: item ? item.cat : '食材',
       sub: item ? (item.sub || '') : '',
       kind: r.kind, dishes: r.dishes
@@ -4159,6 +4239,15 @@ function openItemForm(id){
       <div class="hint" id="unitHint" style="display:none;color:#b26a00">🍱 预制菜按包装记：数量写几袋/几盒，单位跟着写「袋」「盒」，下面再填每袋够几人份；一袋就是一人的话填 1 也行。</div>
       <div class="hint" id="dishLinkHint" style="display:none;color:#2f7d55">🔗 关联到菜单里的同一道菜后，计划里排这道菜会先拿这份库存顶上，缺多少、要买几袋都算得出来；不关联也能用，只是账算不到一起。</div>
     </div>
+    <div class="field" id="pieceField" style="display:none">
+      <label>单件有多重（可选，为了跟「克」对上账）</label>
+      <div class="twocol">
+        <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2)">1 <b id="pieceUnit">根</b> ≈</div>
+        <input id="f_piece" type="number" min="1" max="50000" step="1" value="${f.pieceGram || ''}" placeholder="200">
+      </div>
+      <div class="hint">填上克数，配方里写「黄瓜 200g」就能和库存「1 根」对上账，采购也不会误报。不填也行：只按同单位算，库里「1根」和配方「200g」会各算各的。</div>
+      <div class="hint" id="pieceAuto" style="color:#2f7d55"></div>
+    </div>
     <div class="field" id="preExtra" style="display:none">
       <label>预制菜口径</label>
       <div class="twocol">
@@ -4288,11 +4377,28 @@ function openItemForm(id){
 
       const linkHint = mask.querySelector('#dishLinkHint');
       const preExtra = mask.querySelector('#preExtra');
+      const pieceField = mask.querySelector('#pieceField');
+      const pieceInput = mask.querySelector('#f_piece');
+      const pieceUnit = mask.querySelector('#pieceUnit');
+      const pieceAuto = mask.querySelector('#pieceAuto');
+      const syncPiece = ()=>{
+        const u = unitBox ? String(unitBox.value || '').trim() : '';
+        const isCount = dimOf(u).indexOf('count:') === 0;
+        if(pieceField) pieceField.style.display = isCount ? '' : 'none';
+        if(pieceUnit) pieceUnit.textContent = u || '件';
+        if(pieceAuto){
+          const g = isCount ? pieceGramOf(nameBox ? nameBox.value : '', u) : null;
+          const built = g && !(pieceInput && pieceInput.value) ? ('自动按「1' + (u || '件') + '≈' + round(g) + 'g」算，想改就填上面的数') : '';
+          pieceAuto.textContent = built;
+          if(pieceInput && !pieceInput.value && g) pieceInput.placeholder = String(round(g));
+        }
+      };
       const syncUnitHint = ()=>{
         const isPre = (mask._sel.cat === '预制菜');
         if(hintBox) hintBox.style.display = isPre ? 'block' : 'none';
         if(linkHint) linkHint.style.display = isPre ? 'block' : 'none';
         if(preExtra) preExtra.style.display = isPre ? '' : 'none';
+        syncPiece();
       };
       // 单位芯片：点一下直接填好；换分类时换成该分类的常用单位（都在文档流里，不会像原生下拉那样上下跳）
       const chipsBox = mask.querySelector('#unitChips');
@@ -4309,6 +4415,7 @@ function openItemForm(id){
           if(!b || !unitBox) return;
           unitBox.value = b.getAttribute('data-unit') || '';
           syncUnitChips();
+          syncPiece();
           unitBox.dispatchEvent(new Event('input', { bubbles:true }));
         });
         if(unitBox) unitBox.addEventListener('input', syncUnitChips);
@@ -4471,6 +4578,12 @@ function submitItem(id, isNew, old){
     portionSize = normServings(($('#f_portion')||{}).value, 1);
     dishId = (($('#f_dish')||{}).value || '').trim();
   }
+  // 按「个/根/把」记的东西：1 件多少克，用来跟配方里的克对上账
+  let pieceGram = null;
+  if(dimOf(unit).indexOf('count:') === 0){
+    const pv = parseFloat(($('#f_piece')||{}).value);
+    if(isFinite(pv) && pv > 0) pieceGram = Math.round(pv * 100) / 100;
+  }
   const img = pendingItemImg || '';
   const imgT = pendingItemImgT || '';
   if(id){
@@ -4481,6 +4594,7 @@ function submitItem(id, isNew, old){
     if(brewTemp != null) it.brewTemp = brewTemp;
     if(sel.cat === '预制菜'){ it.portionSize = portionSize; if(dishId) it.dishId = dishId; else delete it.dishId; }
     else { delete it.portionSize; delete it.dishId; }
+    if(pieceGram) it.pieceGram = pieceGram; else delete it.pieceGram;
     if(!sub) delete it.sub;
     if(!brew){ delete it.brew; delete it.brewTemp; }
     if(!img){ delete it.img; delete it.imgT; delete it.imgTV; delete it.imgTAt; }
@@ -4490,6 +4604,7 @@ function submitItem(id, isNew, old){
     const row = {id:uid(), name, cat:sel.cat, qty, unit, expire, storage:sel.storage, note};
     if(sub) row.sub = sub;
     if(sel.cat === '预制菜'){ row.portionSize = portionSize; if(dishId) row.dishId = dishId; }
+    if(pieceGram) row.pieceGram = pieceGram;
     if(brew){ row.brew = brew; if(brewTemp != null) row.brewTemp = brewTemp; }
     if(img) row.img = img;
     if(img && imgT) touchImgT(row, imgT);
