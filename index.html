@@ -1276,8 +1276,8 @@ function migratePlan(){
   const keepKeys = {};
   planDayList().forEach(d=>{ keepKeys[d.key] = 1; });
   const ids = {};
-  DB.dishes.forEach(d=>{ if(d && d.id) ids['d:' + d.id] = 1; });
-  DB.items.forEach(i=>{ if(i && i.id) ids['p:' + i.id] = 1; });
+  DB.dishes.forEach(d=>{ if(d && d.id) ids[String(d.id)] = 1; });          // 菜：裸 id
+  DB.items.forEach(i=>{ if(i && i.id) ids['p:' + String(i.id)] = 1; });    // 库存预制菜：p:id
   const out = {};
   Object.keys(DB.plan).forEach(k=>{
     if(!keepKeys[k]) return;                       // 太旧或不是合法日期，直接丢掉
@@ -1302,7 +1302,7 @@ function migratePlan(){
   if(!DB.planMigrated){
     if(Array.isArray(DB.cart) && DB.cart.length){
       const tk = todayKey();
-      DB.cart.forEach(id=>{ if(ids['d:' + id] || ids['p:' + id]) putPlanEntry(tk, 'dinner', id, 1); });
+      DB.cart.forEach(id=>{ if(ids[String(id)] || ids['p:' + id]) putPlanEntry(tk, 'dinner', id, 1); });
     }
     DB.planMigrated = true;
   }
@@ -1344,20 +1344,30 @@ function load(){
 }
 let _saveTimer = null;
 function save(markEdit){
+  const isEdit = (markEdit !== false) && !suppressPush && !demoMode;
+  // 脏标记和编辑时间立刻写：页面随时可能被刷新/切走，不能等防抖
+  if(isEdit){
+    DB._editedAt = Date.now();
+    SYNC.dirty = true;   // 只有「本机确实改过」才允许上传
+    try{ saveSyncCfg(); }catch(e){}
+  }
   clearTimeout(_saveTimer);
   _saveTimer = setTimeout(()=>{
     // 未登录时的示例模式：只在内存里，绝不覆盖本机真实数据、也不上传
-    if(demoMode){ clearTimeout(_saveTimer); return; }
-    const isEdit = (markEdit !== false) && !suppressPush;
-    if(isEdit){
-      DB._editedAt = Date.now();
-      SYNC.dirty = true;   // 只有「本机确实改过」才允许上传
-      try{ saveSyncCfg(); }catch(e){}
-    }
+    if(demoMode) return;
     try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }
     catch(e){ toast('保存失败：本机存储空间可能已满'); console.warn(e); }
     if(isEdit) schedulePush();
   }, 60);
+}
+
+/* 计划/采购这种「一步到位」的改动：立刻落盘 + 立刻推云端，别赌防抖来得及 */
+function saveNow(){
+  save();
+  clearTimeout(_saveTimer);
+  if(demoMode) return;
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){}
+  try{ flushPushNow(); }catch(e){}
 }
 
 /* =========================================================
@@ -2861,7 +2871,7 @@ function setPlanMeal(dayKey, meal, arr){
 function removePlanEntry(dayKey, meal, id){
   const rows = (planDayOf(dayKey)[meal] || []).filter(e=>String(e.id) !== String(id));
   setPlanMeal(dayKey, meal, rows);
-  save(); renderPlan(); renderShop(); updateShopDot();
+  saveNow(); renderPlan(); renderShop(); updateShopDot();
   toast('已从计划里拿掉');
 }
 function setPlanDay(key){ state.planDay = key; renderPlan(); }
@@ -2869,7 +2879,7 @@ function clearPlanDay(dayKey){
   if(!planCount(dayKey)){ toast('这天本来就是空的'); return; }
   if(!confirm('清空 ' + dayLabelOf(dayKey) + ' 的三餐安排？')) return;
   delete DB.plan[dayKey];
-  save(); renderPlan(); renderShop(); updateShopDot();
+  saveNow(); renderPlan(); renderShop(); updateShopDot();
   toast('这天清空了');
 }
 
@@ -2989,7 +2999,7 @@ function openPlanAdd(id, dayKey, meal){
   openSheet('加进计划', body, [{ label:'加入计划', onClick:()=>{
       putPlanEntry(dk, ml, id, part);
       state.planDay = dk; state.planMealAdd = ml;     // 加完顺手把计划页切到那一天
-      save(); renderPlan(); renderShop(); updateShopDot(); closeSheet();
+      saveNow(); renderPlan(); renderShop(); updateShopDot(); closeSheet();
       toast('已加入 ' + dayLabelOf(dk) + ' · ' + mealNameOf(ml) + ' ' + portionTxt(part));
     }}], {
     onMount:(mask)=>{
@@ -3028,7 +3038,7 @@ function openPortionEdit(dayKey, meal, id){
     { label:'保存', onClick:()=>{
       setPlanMeal(dayKey, meal, (planDayOf(dayKey)[meal] || []).map(e=>
         String(e.id) === String(id) ? { id: String(e.id), portion: pick } : e));
-      save(); renderPlan(); renderShop(); updateShopDot(); closeSheet();
+      saveNow(); renderPlan(); renderShop(); updateShopDot(); closeSheet();
       toast('份量改成 ' + portionTxt(pick));
     }}
   ]);
@@ -3080,7 +3090,7 @@ function confirmPick(){
   state.pick = { on:false, dayKey:'', meal:'', ids:[] };
   state.planDay = dk; state.planMealAdd = ml;
   renderPickBar();
-  save();
+  saveNow();
   switchTab('plan'); renderPlan(); renderShop(); updateShopDot();
   toast('已加入 ' + dayLabelOf(dk) + ' · ' + mealNameOf(ml) + ' ' + ids.length + ' 道');
 }
@@ -3267,7 +3277,7 @@ function openRecSheet(dayKey, meal){
       let k = 0;
       cands.forEach(x=>{ if(picked.has(x.id)){ putPlanEntry(dk, ml, x.id, 1); k++; } });
       state.planDay = dk; state.planMealAdd = ml;
-      save(); renderPlan(); renderShop(); updateShopDot(); closeSheet();
+      saveNow(); renderPlan(); renderShop(); updateShopDot(); closeSheet();
       toast('已加入 ' + dayLabelOf(dk) + ' · ' + mealNameOf(ml) + ' ' + k + ' 道');
     }}], {
     onMount:(mask)=>{
@@ -3351,7 +3361,7 @@ function openWeekSheet(){
         p.picks.forEach(x=>{ putPlanEntry(p.dayKey, p.meal, x.id, 1); k++; });
       });
       state.planDay = planDayList()[0].key;
-      save(); renderPlan(); renderShop(); updateShopDot(); closeSheet();
+      saveNow(); renderPlan(); renderShop(); updateShopDot(); closeSheet();
       toast('排了 ' + k + ' 道，只写了你勾的那几餐，可以再手动改');
     }}], {
     onMount:(mask)=>{
@@ -3549,18 +3559,18 @@ function toggleShopGot(k){
   const got = shopGotSet();
   const i = got.indexOf(k);
   if(i >= 0) got.splice(i, 1); else got.push(k);
-  save(); renderShop(); updateShopDot();
+  saveNow(); renderShop(); updateShopDot();
 }
-function clearShopGot(){ DB.shopGot = []; save(); renderShop(); updateShopDot(); toast('勾选都清了'); }
+function clearShopGot(){ DB.shopGot = []; saveNow(); renderShop(); updateShopDot(); toast('勾选都清了'); }
 function toggleShopExtra(id){
   const x = shopExtraList().find(e=>String(e.id) === String(id));
   if(!x) return;
   x.done = !x.done;
-  save(); renderShop(); updateShopDot();
+  saveNow(); renderShop(); updateShopDot();
 }
 function removeShopExtra(id){
   DB.shopExtra = shopExtraList().filter(e=>String(e.id) !== String(id));
-  save(); renderShop(); updateShopDot(); toast('删掉了');
+  saveNow(); renderShop(); updateShopDot(); toast('删掉了');
 }
 /* 自己加的非食材项：卫生纸、一次性手套这种 */
 function openShopExtra(){
@@ -3582,7 +3592,7 @@ function openShopExtra(){
         note: ($('#sxNote') && $('#sxNote').value || '').trim(),
         done: false
       });
-      save(); closeSheet(); renderShop(); updateShopDot(); toast('加进去了');
+      saveNow(); closeSheet(); renderShop(); updateShopDot(); toast('加进去了');
     }}]);
 }
 /* 复制成纯文本，方便发到家人群里 */
