@@ -112,6 +112,22 @@ input:focus,select:focus,textarea:focus{outline:none;}
   overflow:hidden;text-overflow:ellipsis;
 }
 #storeBtn.on{background:var(--primary-soft);color:var(--primary);font-weight:700;}
+/* 储存条件下拉：紧挨着按钮下方弹出，只有选项，不带解释文字 */
+.store-wrap{position:relative;flex:1 1 auto;min-width:0;display:flex;}
+.store-wrap #storeBtn{width:100%;}
+.store-pop{
+  position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;
+  border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(60,45,30,.16);
+  padding:5px;z-index:45;display:none;
+}
+.store-pop.on{display:block;}
+.store-pop button{
+  display:flex;align-items:center;gap:7px;width:100%;padding:11px 12px;border:0;background:none;
+  border-radius:10px;font-size:13px;color:var(--ink);text-align:left;line-height:1.3;
+}
+.store-pop button:active{background:#F7F2E8;}
+.store-pop button.on{background:var(--primary-soft);color:var(--primary);font-weight:700;}
+.store-pop .dot{font-size:12px;color:var(--ink3);}
 /* 批量按钮只占自己那点宽度，不去跟筛选器各分一半 */
 #bulkBtn{
   flex:none;width:auto;padding:9px 13px;white-space:nowrap;
@@ -139,15 +155,15 @@ input:focus,select:focus,textarea:focus{outline:none;}
 /* ===== 库存 / 菜单：左侧浮动分类栏 + 右侧内容 ===== */
 .stock-pane,.menu-pane{display:flex;gap:9px;align-items:flex-start;}
 .stock-side{
-  width:108px;flex:none;align-self:flex-start;background:#fff;border-radius:16px;box-shadow:var(--shadow);
-  padding:6px 3px;position:sticky;top:72px;max-height:calc(100vh - 152px);overflow-y:auto;overscroll-behavior:contain;
+  width:112px;flex:none;align-self:flex-start;background:#fff;border-radius:16px;box-shadow:var(--shadow);
+  padding:7px 4px;position:sticky;top:72px;max-height:calc(100vh - 146px);overflow-y:auto;overscroll-behavior:contain;
   scrollbar-width:none;z-index:20;
 }
 .stock-side::-webkit-scrollbar{display:none;}
 .stock-main{flex:1;min-width:0;}
 .side-item{
-  display:flex;align-items:center;gap:3px;padding:7px 5px;border-radius:11px;
-  font-size:12px;color:var(--ink2);line-height:1.25;
+  display:flex;align-items:center;gap:4px;padding:10px 6px;border-radius:12px;min-height:38px;
+  font-size:12.5px;color:var(--ink2);line-height:1.3;
 }
 .side-item .si-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .side-item .si-n{font-size:9.5px;color:var(--ink3);background:#F5F1E9;border-radius:6px;padding:0 4px;flex:none;}
@@ -163,26 +179,26 @@ input:focus,select:focus,textarea:focus{outline:none;}
 .scope-line .q b{color:var(--green);}
 .hitline{font-size:10.5px;color:var(--ink3);margin-top:4px;line-height:1.4;}
 .scope-line .clr{font-size:11.5px;color:var(--ink3);text-decoration:none;border-bottom:1px dashed currentColor;flex:none;}
-.side-grp{margin:2px 0 3px 5px;font-size:10px;color:var(--ink3);letter-spacing:.5px;}
+.side-grp{margin:4px 0 4px 6px;font-size:10.5px;color:var(--ink3);letter-spacing:.5px;}
 .side-sub{
-  padding:6px 4px 6px 9px;margin-left:4px;border-left:2px solid #EFE7D9;border-radius:0 9px 9px 0;
-  font-size:10.5px;color:var(--ink2);display:flex;align-items:center;gap:2px;
+  padding:9px 4px 9px 9px;margin-left:4px;border-left:2px solid #EFE7D9;border-radius:0 9px 9px 0;min-height:34px;
+  font-size:11.5px;color:var(--ink2);display:flex;align-items:center;gap:3px;
 }
 .side-sub .si-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.2px;}
 .side-sub .si-n{font-size:9px;color:var(--ink3);flex:none;}
 .side-sub.on{background:var(--primary-soft);border-left-color:var(--primary);color:var(--primary);font-weight:600;}
 /* 菜单页：窄一点的分类栏 + 紧凑卡片 */
-.menu-side{width:88px;}
-.menu-side .side-item{font-size:11.5px;padding:8px 4px;gap:4px;}
+.menu-side{width:100px;}
+.menu-side .side-item{font-size:12px;padding:10px 5px;gap:4px;}
 .menu-side .side-item .si-t{overflow:visible;white-space:normal;letter-spacing:-.3px;}
 /* 库存侧栏更窄：只留分类名，数量都搬到上面的统计区 */
-#stockSide{width:80px;padding:5px 2px;}
-#stockSide .side-item{padding:7px 4px;font-size:11.5px;gap:3px;}
-#stockSide .side-item .si-t{overflow:visible;white-space:normal;line-height:1.2;letter-spacing:-.3px;}
-#stockSide .side-sub{padding:6px 3px 6px 7px;font-size:10.5px;margin-left:3px;}
+#stockSide{width:94px;padding:6px 3px;}
+#stockSide .side-item{padding:10px 5px;font-size:12px;gap:3px;min-height:40px;}
+#stockSide .side-item .si-t{overflow:visible;white-space:normal;line-height:1.3;letter-spacing:-.3px;}
+#stockSide .side-sub{padding:9px 3px 9px 8px;font-size:11px;margin-left:3px;}
 /* 库存侧栏底部的「分类管理」入口 */
-.side-mgr{margin-top:8px;padding:7px 3px;border-top:1px dashed #E6DFD1;text-align:center;
-  font-size:10px;color:var(--ink3);cursor:pointer;line-height:1.3;}
+.side-mgr{margin-top:8px;padding:10px 3px;border-top:1px dashed #E6DFD1;text-align:center;
+  font-size:10.5px;color:var(--ink3);cursor:pointer;line-height:1.3;}
 .side-mgr:hover{color:var(--primary);}
 /* 分类管理面板 */
 .cm-tip{font-size:12px;line-height:1.7;margin-bottom:10px;}
@@ -505,6 +521,11 @@ body.picking .view{padding-bottom:118px;}
 }
 .field textarea{resize:vertical;min-height:88px;line-height:1.6;}
 .field .hint{font-size:11px;color:var(--ink3);margin-top:5px;}
+/* ===== 简洁版（设置里可切）：把解释性小字收起来，按钮位置、数字、颜色一点不动 ===== */
+html.compact .hint:not([data-live]){display:none !important;}
+html.compact .guide{display:none !important;}
+/* 表单里带色的小字是「现在是什么状态」（比如自动换算、照片连通性），留给用户看 */
+html.compact .hint[data-live]{display:block;}
 .twocol{display:flex;gap:9px;}
 .twocol > *{flex:1;min-width:0;}
 /* 单位快捷芯片：不用原生 datalist —— 安卓上那个下拉会跟着输入框上下跳 */
@@ -686,7 +707,6 @@ body.in-settings .view{padding-bottom:36px;}
       <div class="pane stock-pane">
         <aside class="stock-side" id="stockSide"></aside>
         <div class="stock-main">
-          <div class="scope-line" id="stockScope"></div>
           <div class="stats">
             <div class="stat tap" id="stAllBox" onclick="setStockStatus('all')"><b id="stTotal">0</b><span>条目数</span></div>
             <div class="stat warn tap" id="stSoonBox" onclick="setStockStatus('soon')"><b id="stSoon">0</b><span>临期</span></div>
@@ -697,7 +717,10 @@ body.in-settings .view{padding-bottom:36px;}
             <input id="stockSearch" type="text" placeholder="搜索库存" oninput="onStockSearch(this.value)">
           </div>
           <div class="btn-line" style="margin-bottom:10px">
-            <button class="btn small ghost store-btn" id="storeBtn" onclick="openStoreFilter()">🧊 全部储存条件</button>
+            <div class="store-wrap" id="storeWrap">
+              <button class="btn small ghost store-btn" id="storeBtn" onclick="event.stopPropagation();toggleStorePop()">🧊 全部储存条件</button>
+              <div class="store-pop" id="storePop"></div>
+            </div>
             <button class="btn small ghost bulk-btn" id="bulkBtn" onclick="toggleSelMode()">🗑 批量</button>
           </div>
           <div class="bulk-bar" id="stockBulkBar" style="display:none"></div>
@@ -776,7 +799,7 @@ body.in-settings .view{padding-bottom:36px;}
    ========================================================= */
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !/(^|\.)doubao\.link$/.test(location.hostname)) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=2026-12-30.6').then(function (reg) {
+    navigator.serviceWorker.register('./sw.js?v=2026-12-30.16').then(function (reg) {
       // 有新版就让它立刻接管并重载，保证每台设备跑的是同一版页面
       if (reg.update) reg.update();
       reg.addEventListener('updatefound', function () {
@@ -813,7 +836,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/(^|\.)do
 
 /* ---------- 常量 ---------- */
 const STORE_KEY = 'jiacai.db.v1';
-const BUILD = '2026-12-30.6';   // 版本戳：两台设备显示不一样时，先比这个（设置 → 账号管理 → 云端那一行）
+const BUILD = '2026-12-30.16';   // 版本戳：两台设备显示不一样时，先比这个（设置 → 账号管理 → 云端那一行）
 const ITEM_CATS = ['食材','预制菜','零食','酒水饮料'];
 // 食材再细分六类：粮油米面 / 调味料 / 蔬菜豆制品 / 肉禽水产 / 水果 / 干货
 const FOOD_SUBS = ['粮油米面','调味料','蔬菜豆制品','肉禽水产','水果','干货'];
@@ -1510,7 +1533,7 @@ const DEF_WARN  = 3;
 const USR_SALT  = 'jiacai.usr.v1|';
 const FID_RE    = /^fam_[a-z0-9]{20}$/;
 
-let PREFS = { acc:'', bg:'', expireMode:'date', warnDays:DEF_WARN, fams:{}, cur:'' };
+let PREFS = { acc:'', bg:'', expireMode:'date', warnDays:DEF_WARN, compact:false, fams:{}, cur:'' };
 let demoMode = false;   // 未登录看的是示例数据：不落盘、不上传
 let famCache = {};   // { fid: {items,dishes,cart,_editedAt,seen,dirty} } 非当前家庭的本地缓存
 
@@ -1525,6 +1548,7 @@ function loadPrefs(){
   PREFS.bg = validHex(o.bg) ? String(o.bg) : '';
   PREFS.expireMode = o.expireMode === 'left' ? 'left' : 'date';
   PREFS.warnDays = (typeof o.warnDays === 'number' && o.warnDays > 0 && o.warnDays <= 60) ? o.warnDays : DEF_WARN;
+  PREFS.compact = o.compact === true;      // 简洁版：收起解释性小字，界面和数字不动
   PREFS.fams = {};
   const rf = (o.fams && typeof o.fams === 'object') ? o.fams : {};
   Object.keys(rf).forEach(k=>{
@@ -1544,7 +1568,7 @@ function saveFamCache(){ try{ localStorage.setItem(FAM_KEY, JSON.stringify(famCa
 /* 个人设置镜像到 DB 上：渲染、临期判断这些老代码继续读 DB.prefs / DB.warnDays */
 function mirrorPrefs(){
   if(!DB) return;
-  DB.prefs = { bg: PREFS.bg, expireMode: PREFS.expireMode };
+  DB.prefs = { bg: PREFS.bg, expireMode: PREFS.expireMode, compact: !!PREFS.compact };
   DB.warnDays = PREFS.warnDays;
 }
 function famLabel(fid){ const f = PREFS.fams[fid] || {}; return normFamName(f.name || '') || String(f.code || '家庭'); }
@@ -1592,6 +1616,7 @@ function bootPrefs(){
     const p = normPrefs(DB && DB.prefs);
     PREFS.bg = p.bg;
     PREFS.expireMode = p.expireMode;
+    PREFS.compact = p.compact === true;
     PREFS.warnDays = (DB && typeof DB.warnDays === 'number' && DB.warnDays > 0) ? DB.warnDays : DEF_WARN;
   }
   if(!famCount() && SYNC.acc && FID_RE.test(String(SYNC.fid || ''))){
@@ -1629,6 +1654,7 @@ function prefsBody(){
     _auth: SYNC.ver || null,
     prefs: {
       bg: PREFS.bg, expireMode: PREFS.expireMode, warnDays: PREFS.warnDays,
+      compact: !!PREFS.compact,
       fams: PREFS.fams, cur: PREFS.cur
     }
   };
@@ -1655,6 +1681,7 @@ function adoptRemotePrefs(p){
   if(!p || typeof p !== 'object') return;
   PREFS.bg = validHex(p.bg) ? String(p.bg) : '';
   PREFS.expireMode = p.expireMode === 'left' ? 'left' : 'date';
+  PREFS.compact = p.compact === true;
   if(typeof p.warnDays === 'number' && p.warnDays > 0 && p.warnDays <= 60) PREFS.warnDays = p.warnDays;
   const rf = (p.fams && typeof p.fams === 'object') ? p.fams : {};
   Object.keys(rf).forEach(k=>{
@@ -2167,7 +2194,7 @@ const BG_PRESETS = [
 function normPrefs(p){
   p = (p && typeof p === 'object') ? p : {};
   const bg = /^#[0-9a-fA-F]{6}$/.test(String(p.bg || '')) ? String(p.bg) : '';
-  return { bg, expireMode: p.expireMode === 'left' ? 'left' : 'date' };
+  return { bg, expireMode: p.expireMode === 'left' ? 'left' : 'date', compact: p.compact === true };
 }
 function applyPrefs(){
   const p = normPrefs(DB && DB.prefs);
@@ -2175,6 +2202,9 @@ function applyPrefs(){
   if(p.bg) root.style.setProperty('--bg', p.bg); else root.style.removeProperty('--bg');
   const meta = document.querySelector('meta[name="theme-color"]');
   if(meta) meta.setAttribute('content', p.bg || '#FBF7F0');
+  root.classList.toggle('compact', !!p.compact);      // 简洁版总开关：CSS 挂在这里
+  const sub = $('#pageSub');
+  if(sub) sub.style.display = (p.compact && !isPicking()) ? 'none' : '';
 }
 
 /* ---------- 状态 ---------- */
@@ -2417,10 +2447,7 @@ function renderStock(){
   const scope = stockScopeItems();
   const soon = scope.filter(i=>{ const d=daysLeft(i.expire); return d!=null && d>=0 && d<=DB.warnDays; }).length;
   const exp = scope.filter(i=>{ const d=daysLeft(i.expire); return d!=null && d<0; }).length;
-  const sc = $('#stockScope');
-  if(sc) sc.innerHTML = `<span class="sc-t">${esc(stockScopeLabel())}</span>
-    ${state.stockStatus === 'soon' ? '<span class="sc-on">只看临期</span>' : ''}
-    ${state.stockStatus === 'expired' ? '<span class="sc-on">只看已过期</span>' : ''}`;
+  /* 顶部不再写「现在是什么范围」：侧栏高亮和三个统计卡已经说清了（临期/已过期就点亮对应卡片） */
   $('#stTotal').textContent = scope.length;
   $('#stSoon').textContent = soon;
   $('#stExp').textContent = exp;
@@ -2494,6 +2521,9 @@ function renderStock(){
     return;
   }
   const expMode = ((DB.prefs && DB.prefs.expireMode) || 'date');
+  // 侧栏已经点进某个二级：这一屏里的东西全是那个二级的，卡片上就不再重复类别标签
+  const inSubView = catNames().indexOf(state.stockCat) >= 0
+    && !!state.stockSub && state.stockSub !== 'all';
   const penc = (function(){ try{ return ledgerNow(); }catch(e){ return null; } })();   // 计划占用了多少（影子账，不改数量）
   $('#stockList').innerHTML = list.map(it=>{
     let occ = '';
@@ -2532,7 +2562,7 @@ function renderStock(){
           <span class="tag ${STORAGE_TAG[it.storage]||''}">${esc(it.storage)}</span>
           ${drinkTagHTML(it)}
           ${badge}${occ}
-          <span class="tag">${esc(catTxt)}</span>
+          ${inSubView ? '' : `<span class="tag">${esc(catTxt)}</span>`}
         </div>
       </div>
       <div style="color:var(--ink3);font-size:15px">${state.selMode?'':'›'}</div>
@@ -2555,11 +2585,18 @@ function setStockCatSub(c,s){
   state.stockCat = c; state.stockSub = s; state.sideOpen = c; state.stockStatus = 'all';
   renderStock();
 }
-/* 点一级分类：展开 / 收起二级，同时把范围落到这个一级 */
+/* 点一级分类：范围一定落到「这个一级的全部」；二级只是顺便展开 / 收起
+   —— 之前卡在某个二级里再点一级，二级筛选没清掉，看着像点不动，这里改掉 */
 function toggleSideCat(c){
-  const willOpen = state.sideOpen !== c;
-  state.sideOpen = willOpen ? c : '';
-  if(state.stockCat !== c){ state.stockCat = c; state.stockSub = 'all'; state.stockStatus = 'all'; }
+  const openNow = (state.sideOpen === c);
+  state.stockStatus = 'all';
+  if(state.stockCat !== c || state.stockSub !== 'all'){
+    state.stockCat = c;
+    state.stockSub = 'all';          // 从二级回到一级全量
+    state.sideOpen = c;              // 顺便把二级摊开，方便再挑
+  }else{
+    state.sideOpen = openNow ? '' : c;   // 已经是一级全量：再点只收/展二级，范围不动
+  }
   renderStock();
 }
 /* 顶部统计卡：在当前范围里只看临期 / 只看已过期（再点一次取消） */
@@ -2713,22 +2750,37 @@ function moveSub(ci, si, dir){
 /* 储存条件筛选器 */
 function setStoreFilter(v){
   state.stockStore = v || 'all';
+  closeStorePop();
   renderStock();
 }
-/* 点开储存条件筛选：把全部选项列出来，当前规则打勾 */
-function openStoreFilter(){
+/* 点开储存条件：在按钮正下方直接摊开「除当前状态以外的另外 4 个选项」，不要弹层、不带解释 */
+function buildStorePop(){
   const cur = state.stockStore;
-  const row = (v, title, desc) => `<button class="add-pick${cur===v?' on':''}"
-      onclick="closeSheet();setStoreFilter('${v}')">
-      <b>${cur===v?'✓ ':''}${title}</b><span>${desc}</span></button>`;
-  openSheet('储存条件筛选', `
-    <div class="hint" style="font-size:12.5px;margin-bottom:11px">
-      现在看的是：<b>${cur==='all'?'全部储存条件':esc(cur)}</b>${cur==='all'?'（冰箱冷冻室常温柜一起看，眼大肚子小）':''}
-    </div>
-    ${row('all','全部储存条件','不管放哪儿，当前分类的都翻出来')}
-    ${STORAGE_OPTS.map(s=>`<div style="height:8px"></div>${row(s,'只看 '+s,`只翻存放在「${s}」的那些`)}`).join('')}
-  `);
+  const all = [['all','🧊','全部储存条件']].concat(STORAGE_OPTS.map(s=>[s,'',s]));
+  const el = $('#storePop');
+  if(!el) return;
+  el.innerHTML = all.filter(o=>o[0] !== cur).map(o=>{
+    const icon = o[1] ? (o[1] + ' ') : '';
+    return `<button onclick="event.stopPropagation();setStoreFilter('${o[0]}')">
+      <span class="dot">${cur===o[0]?'✓':''}</span>${icon}${o[2]}</button>`;
+  }).join('');
 }
+function closeStorePop(){
+  const el = $('#storePop');
+  if(el) el.classList.remove('on');
+}
+function toggleStorePop(){
+  const el = $('#storePop');
+  if(!el) return;
+  if(el.classList.contains('on')){ closeStorePop(); return; }
+  buildStorePop();
+  el.classList.add('on');
+}
+function openStoreFilter(){ toggleStorePop(); }   // 老入口保留 */
+document.addEventListener('click', e=>{
+  if(!e.target || !e.target.closest) { closeStorePop(); return; }
+  if(!e.target.closest('#storeWrap')) closeStorePop();
+}, true);
 function onStockSearch(v){ state.stockQuery = v; renderStock(); }
 
 /* ---------- 库存：批量删除 ---------- */
@@ -2822,14 +2874,13 @@ function renderMenu(){
 
   let list = shown.slice();
   if(state.menuCat !== '全部') list = list.filter(x=>x.cat===state.menuCat);
-  // 当前生效规则写清楚（和库存一致），搜索时给条数和一键清空
+  // 类别已经由侧栏高亮表达，这行只留「几道」和搜索词，不再重复类别名
   const scopeEl = $('#menuScope');
   if(scopeEl){
-    const catTxt = state.menuCat === '全部' ? '全部菜品' : (CAT_ICON[state.menuCat]||'') + ' ' + state.menuCat;
-    scopeEl.innerHTML = `<span>${esc(catTxt)}</span>`
-      + (hasQ ? `<span class="sep">·</span><span class="q">🔍「${esc(String(state.menuSearch).trim())}」<b>${list.length}</b> 道</span>`
-           + `<a href="javascript:;" class="clr" onclick="clearMenuSearch()">清空搜索</a>`
-         : `<span class="sep">·</span><span>共 <b>${list.length}</b> 道</span>`);
+    scopeEl.innerHTML = hasQ
+      ? `<span class="q">🔍「${esc(String(state.menuSearch).trim())}」<b>${list.length}</b> 道</span>`
+        + `<a href="javascript:;" class="clr" onclick="clearMenuSearch()">清空搜索</a>`
+      : `<span>共 <b>${list.length}</b> 道</span>`;
   }
   // 先可做的，再缺料的；预制菜排在能做的里面靠后一点，避免一直在最前
   const okOf = x => x.kind==='premade' ? premadeOK(x.it) : dishStatus(x.d).ok;
@@ -3062,11 +3113,12 @@ function planRowHTML(dayKey, meal, e){
     meta = esc(info.d.cat) + ' · ' + (info.d.time || 0) + ' 分钟';
     if(acc){
       meta += ' · 需 ' + round(acc.humans) + ' 人份';
-      if(acc.take > 0) meta += ' · 现成 ' + round(acc.take);
-      if(acc.cook > 0) meta += ' · 现做 ' + round(acc.cook);
+      if(acc.take > 0 && acc.cook > 0) meta += ' · 已预制 ' + round(acc.take);
+      // 「要开火现做」的那部分用橙色拎出来，一眼看得出今天得下厨
+      if(acc.cook > 0) meta += ' · <span style="color:#C9702C;font-weight:600">现做 ' + round(acc.cook) + '</span>';
     }
     if(acc && !acc.ok) lack = `<div class="lack2">缺 ${acc.short.map(esc).join('、')}</div>`;
-    else if(acc && acc.take >= acc.humans && acc.take > 0) lack = `<div class="cmeta" style="color:var(--green)">用库存预制菜顶上</div>`;
+    else if(acc && acc.take >= acc.humans && acc.take > 0) lack = `<div class="cmeta" style="color:var(--green)">已预制</div>`;
   }
   return `<div class="plan-row">${pic}
     <div class="cbody">
@@ -3112,9 +3164,9 @@ function renderPlan(){
     const rows = dd[m] || [];
     const body = rows.length
       ? rows.map(e=>planRowHTML(cur, m, e)).join('')
-      : `<div class="meal-empty">这一餐还没安排 · 点下面「＋ 加菜」挑一道，或者「推荐这餐」直接填</div>`;
+      : ``;      // 空餐不写字了：卡片右上角已经写着「空」，下面就是加菜按钮
     return `<div class="meal-card">
-      <div class="meal-head"><span class="mi">${ic}</span><b>${nm}</b><span class="sp"></span><span class="cnt">${rows.length ? rows.length + ' 道' : '空'}</span></div>
+      <div class="meal-head"><span class="mi">${ic}</span><b>${nm}</b><span class="sp"></span><span class="cnt">${rows.length ? rows.length + ' 道' : ''}</span></div>
       ${body}
       <div class="btn-line" style="margin-top:10px">
         <button class="btn small ghost" onclick="startPick('${cur}','${m}')">＋ 加菜</button>
@@ -3893,8 +3945,11 @@ function renderShop(){
   }else{
     html += `<div class="hint" style="margin:0 2px 8px;font-size:12px">按「计划」里 ${PLAN_DAYS} 天内 ${planDishCount} 道菜算的 · 缺多少补多少，库存够的不列</div>`;
   }
-  html += `<div class="scope-line"><span>待买 <b>${total}</b> 样</span>${
-    groups.length ? `<span>已勾 ${groups.reduce((s,g)=>s + g.rows.filter(r=>got.indexOf(r.key) >= 0).length, 0)}</span>` : ''}</div>`;
+  // 没东西要买时不写「待买 0 样」，这一行直接不出现
+  if(groups.length){
+    const gotN = groups.reduce((s,g)=>s + g.rows.filter(r=>got.indexOf(r.key) >= 0).length, 0);
+    html += `<div class="scope-line"><span>待买 <b>${total}</b> 样</span>${gotN ? `<span>已勾 ${gotN}</span>` : ''}</div>`;
+  }
 
   groups.forEach(g=>{
     html += `<div class="shop-grp">${CAT_ICON[g.cat] || '📦'} ${esc(g.cat)}<span class="n">${g.rows.length} 样</span></div>`;
@@ -4246,7 +4301,7 @@ function openItemForm(id){
         <input id="f_piece" type="number" min="1" max="50000" step="1" value="${f.pieceGram || ''}" placeholder="200">
       </div>
       <div class="hint">填上克数，配方里写「黄瓜 200g」就能和库存「1 根」对上账，采购也不会误报。不填也行：只按同单位算，库里「1根」和配方「200g」会各算各的。</div>
-      <div class="hint" id="pieceAuto" style="color:#2f7d55"></div>
+      <div class="hint" id="pieceAuto" data-live="1" style="color:#2f7d55"></div>
     </div>
     <div class="field" id="preExtra" style="display:none">
       <label>预制菜口径</label>
@@ -4304,7 +4359,7 @@ function openItemForm(id){
           <button class="btn small ghost" onclick="clearItemImage()">去掉照片</button>
         </div>
       </div>
-      <div class="hint" id="itemImgTip">${f.img?(isPhotoPath(f.img)?'图已经在云端，列表里会显示小图':'现在还是本机内嵌的图'):'拍张包装或实物，下次翻冰箱前先翻手机；不拍也完全能用'}</div>
+      <div class="hint" id="itemImgTip" data-live="1">${f.img?(isPhotoPath(f.img)?'图已经在云端，列表里会显示小图':'现在还是本机内嵌的图'):'拍张包装或实物，下次翻冰箱前先翻手机；不拍也完全能用'}</div>
     </div>
   `;
   const acts = it
@@ -4756,7 +4811,7 @@ function openDishForm(id){
   const body = `
     ${catTip}
     <div class="field"><label>菜品名称</label>
-      <input id="d_name" type="text" value="${esc(f.name)}" placeholder="这道菜叫什么？番茄炒蛋">
+      <input id="d_name" type="text" value="${esc(f.name)}" placeholder="">
     </div>
     <div class="field"><label>分类</label>
       <div class="opt-grid">${DISH_CATS.map(c=>`<button class="opt${f.cat===c?' on':''}" data-cat="${c}">${CAT_ICON[c]} ${c}</button>`).join('')}</div>
@@ -4776,7 +4831,7 @@ function openDishForm(id){
           <button class="btn small ghost" onclick="clearDishImage()">用图标代替</button>
         </div>
       </div>
-      <div class="hint" id="imgSizeTip">${pendingImg?(isPhotoPath(pendingImg)?'图在云端：列表看小图，点开看大图':'现在是本机内嵌的图'):'没照片也行，emoji 图标照样认得出'}</div>
+      <div class="hint" id="imgSizeTip" data-live="1">${pendingImg?(isPhotoPath(pendingImg)?'图在云端：列表看小图，点开看大图':'现在是本机内嵌的图'):''}</div>
       <div class="hint">选好的照片会先压到 40KB 以内（WebP，长边 480）再传，省流量也省云端空间</div>
     </div>
     <div class="field"><label>图标 emoji（无照片时显示）</label>
@@ -5458,7 +5513,7 @@ function clearDishImage(){
     p.textContent = em;
   }
   const tip = $('#imgSizeTip');
-  if(tip) tip.textContent = '没有照片时用 emoji 图标';
+  if(tip) tip.textContent = '';
 }
 function clearItemImage(){
   pendingItemImg = '';
@@ -5754,9 +5809,11 @@ function savePrefs(patch){
   if('bg' in patch) PREFS.bg = validHex(patch.bg) ? String(patch.bg) : '';
   if('expireMode' in patch) PREFS.expireMode = patch.expireMode === 'left' ? 'left' : 'date';
   if('warnDays' in patch) PREFS.warnDays = patch.warnDays;
+  if('compact' in patch) PREFS.compact = patch.compact === true;
   persistPrefs(); mirrorPrefs(); applyPrefs();
   save(false);
-  syncSwatches(); syncExpBtns(); schedulePushPrefs();
+  syncSwatches(); syncExpBtns(); syncDensity(); schedulePushPrefs();
+  if('compact' in patch) renderAll();     // 当前这页的说明文字要立刻跟着收/放
 }
 function syncSwatches(){
   const p = normPrefs(DB.prefs);
@@ -5794,6 +5851,16 @@ function resetBg(){
   const el = $('#bgHexInput'); if(el) el.value = '';
   toast('已恢复默认米白，墙面回到出厂手感');
 }
+function syncDensity(){
+  const p = normPrefs(DB.prefs);
+  const box = $('#view-settings'); if(!box) return;
+  $$('[data-density]', box).forEach(b=>b.classList.toggle('on', (b.dataset.density === 'compact') === !!p.compact));
+}
+function pickDensity(mode){
+  const compact = (mode === 'compact');
+  savePrefs({ compact });
+  toast(compact ? '简洁版：解释性小字已收起，按钮和数字都在原处' : '完整版：各处说明文字都回来了', 2600);
+}
 function pickExpShow(mode){
   savePrefs({ expireMode: mode === 'left' ? 'left' : 'date' });
   toast(mode === 'left' ? '保质期改成显示剩余天数' : '保质期改成显示到期日');
@@ -5820,6 +5887,15 @@ function settingsBodyHTML(){
 
     <!-- ===== 通用功能 ===== -->
     <div class="set-pane on" data-pane="gen">
+      <div class="section-title">界面信息量<span class="line"></span></div>
+      <div class="field">
+        <div class="opt-grid">
+          <button class="opt${prefs.compact?'':' on'}" data-density="full" onclick="pickDensity('full')">完整版<br><span style="font-size:11px">带解释与提示</span></button>
+          <button class="opt${prefs.compact?' on':''}" data-density="compact" onclick="pickDensity('compact')">简洁版<br><span style="font-size:11px">只留界面和数字</span></button>
+        </div>
+        <div class="hint">简洁版把各页的解释性小字（字段下面那行、每页顶上那句、弹层里的说明）都收起来，按钮位置、数量、缺料标红一概不变；想细看时切回完整版，随时可来回。</div>
+      </div>
+
       <div class="section-title">背景色<span class="line"></span></div>
       <div class="field">
         <div class="sw-row" id="bgSwatches">
@@ -5884,7 +5960,7 @@ function settingsBodyHTML(){
           <button class="btn small ghost" onclick="makeOfflineThumbs()">⬇️ 生成离线缩略图</button>
           <button class="btn small ghost" onclick="testPhotoNet()">🔌 测图片连通性</button>
         </div>
-        <div class="hint" id="photoNetOut" style="margin-top:8px"></div>
+        <div class="hint" id="photoNetOut" data-live="1" style="margin-top:8px"></div>
         <div class="hint" style="margin-top:6px">原图睡在云端，不进同步包；列表用的是离线缩略图（长边 ${PHOTO_THUMB_EDGE}px、单张 ≤ ${fmtBytes(PHOTO_THUMB_BUDGET)}、最多 ${IMG_T_MAX} 条，超了就先扔最久没露面的）。原图本来就够小的话直接原样用，不会再被压大——越压越大那种蠢事我们改过了。</div>
         <div style="height:8px"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -5985,7 +6061,7 @@ function settingsBodyHTML(){
       </div>
 
       <div class="section-title">数据存在哪<span class="line"></span></div>
-      <div style="font-size:12px;color:var(--ink3);line-height:1.7">
+      <div class="guide" style="font-size:12px;color:var(--ink3);line-height:1.7">
         家庭数据先躺在这台设备的浏览器里，再按家庭码同步到你自己的 Supabase 云端；个性化设置挂在账号下，单独一份。
         打开页面、每 25 秒、以及每次改动后 1 秒内都会自动对一次账；顶栏那个小胶囊写的就是当前家庭名，点一下立刻去云端捞最新。
       </div>
@@ -6074,7 +6150,7 @@ function renderSettings(force){
   const box = $('#settingsBody');
   if(!box) return;
   if(force || !box.children.length){ box.innerHTML = settingsBodyHTML(); setSetTab(setPane); }
-  syncSwatches(); syncExpBtns();
+  syncSwatches(); syncExpBtns(); syncDensity();
 }
 
 function utf8Bytes(s){
@@ -7154,6 +7230,7 @@ const TITLES = {
 };
 function switchTab(t){
   state.tab = t;
+  closeStorePop();
   $$('.view').forEach(v=>v.classList.toggle('active', v.id === 'view-'+t));
   $$('.tab').forEach(b=>b.classList.toggle('on', b.dataset.tab===t));
   const tl = TITLES[t] || TITLES.stock;
