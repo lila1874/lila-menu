@@ -424,6 +424,23 @@ body.picking .view{padding-bottom:118px;}
 .plan-row .lack2{font-size:11px;color:var(--red);margin-top:2px;}
 .pchip{padding:2px 8px;border-radius:9px;background:var(--primary-soft);color:var(--primary);
   font-size:11px;font-weight:600;border:1px solid #F6C9B7;}
+.pchip.rchip{background:#F3F0E8;color:#7C6C50;border-color:#E5DDCB;}   /* 配方小按钮：和份量按钮区分开 */
+/* 配方选择（计划里换配方） */
+.rcp-pick{display:flex;flex-direction:column;gap:8px;}
+.rcp-pick .rp{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;
+  padding:11px 13px;border-radius:14px;border:1px solid #EFE7DA;background:#fff;font-family:inherit;cursor:pointer;}
+.rcp-pick .rp.on{border-color:var(--primary);background:var(--primary-soft);}
+.rcp-pick .rp b{font-size:14px;color:var(--ink);font-weight:600;}
+.rcp-pick .rp span{font-size:11.5px;color:var(--ink2);}
+.rcp-pick .rp .ok{color:var(--green);font-weight:600;}
+.rcp-pick .rp .no{color:var(--red);font-weight:600;}
+/* 菜品详情里的配方切换 */
+.rcp-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0 3px;}
+.rcp-tabs .rt{padding:6px 11px;border-radius:11px;border:1px solid #EFE7DA;background:#fff;
+  font-size:12.5px;color:var(--ink2);font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:5px;}
+.rcp-tabs .rt.on{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600;}
+.rcp-tabs .rt i{font-style:normal;font-size:10.5px;opacity:.8;}
+.hide1{display:none !important;}
 .meal-empty{font-size:12px;color:var(--ink3);padding:6px 2px 8px;}
 
 /* ===== 采购清单 ===== */
@@ -799,7 +816,7 @@ body.in-settings .view{padding-bottom:36px;}
    ========================================================= */
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !/(^|\.)doubao\.link$/.test(location.hostname)) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=2026-12-30.16').then(function (reg) {
+    navigator.serviceWorker.register('./sw.js?v=2026-12-30.18').then(function (reg) {
       // 有新版就让它立刻接管并重载，保证每台设备跑的是同一版页面
       if (reg.update) reg.update();
       reg.addEventListener('updatefound', function () {
@@ -836,7 +853,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/(^|\.)do
 
 /* ---------- 常量 ---------- */
 const STORE_KEY = 'jiacai.db.v1';
-const BUILD = '2026-12-30.16';   // 版本戳：两台设备显示不一样时，先比这个（设置 → 账号管理 → 云端那一行）
+const BUILD = '2026-12-30.18';   // 版本戳：两台设备显示不一样时，先比这个（设置 → 账号管理 → 云端那一行）
 const ITEM_CATS = ['食材','预制菜','零食','酒水饮料'];
 // 食材再细分六类：粮油米面 / 调味料 / 蔬菜豆制品 / 肉禽水产 / 水果 / 干货
 const FOOD_SUBS = ['粮油米面','调味料','蔬菜豆制品','肉禽水产','水果','干货'];
@@ -1443,7 +1460,9 @@ function migratePlan(){
         const id = String((e && e.id) || '');
         if(!ids[id] || seen[id]) return;           // 菜被删了 / 重复条目
         seen[id] = 1;
-        nd[m].push({ id: id, portion: normPortion(e && e.portion) });
+        const rn = String((e && e.recipe) || '').trim();   // 计划里选定的配方名，别弄丢了
+        nd[m].push(rn ? { id: id, portion: normPortion(e && e.portion), recipe: rn }
+                      : { id: id, portion: normPortion(e && e.portion) });
         any = true;
       });
     });
@@ -2229,21 +2248,57 @@ const state = {
 /* ---------- 营养素：库存判断 ---------- */
 function normName(s){ return String(s||'').replace(/\s|　/g,'').toLowerCase(); }
 
+/* 库存名里常带着后面缀的数量，比如「香油 1 壶」：比对前先把这个尾巴去掉 */
+const NAME_QTY_RE = /\s+\d+(?:\.\d+)?\s*(?:壶|瓶|袋|盒|包|个|根|斤|克|千克|g|kg|ml|升|桶|罐|条|块|片|把|颗|只|张|提|箱)$/i;
+function baseItemName(s){ return String(s||'').replace(NAME_QTY_RE, '').trim(); }
+
+/* 只说明形态/包装、不改变食材本身的尾巴：红茶→红茶茶包、杂粮→杂粮米，这种还算同一样东西。
+   别的尾巴（面 / 淀粉 / 粉丝 / 酱 / 饼干 / 炒肉…）都是另一种东西，绝不认。 */
+const OK_NAME_SUFFIX = ['茶包','茶叶','米'];
+
+/**
+ * 找库存里对应的那一样东西
+ * 认得三种：
+ *   1) 名字完全一样（「香油」=「香油 1 壶」去掉数量后缀）
+ *   2) 库存名多了前缀，也就是以需求名结尾：「五常大米」认「大米」、「傻小子精品香干」认「香干」
+ *   3) 需求名多了后缀，也就是以库存名开头：「墨鱼干」认「墨鱼」、「姜块」认「姜」、「玉米粒」认「玉米」
+ * 不认「只要包含就算」：那样「玉米」会认成「玉米淀粉」、「花生」会认成「花生酱夹心饼干」，
+ * 菜就显示成能做了，但家里其实没有。
+ */
+/* 库存名字表缓存：80 多道菜一起算的时候，别每次都把 100 多个名字重新规范化一遍 */
+let _poolCache = { arr:null, at:0, len:0, pool:[] };
+function itemPool(){
+  const arr = DB.items || [];
+  const at = DB._editedAt || 0;
+  if(_poolCache.arr === arr && _poolCache.at === at && _poolCache.len === arr.length) return _poolCache.pool;
+  const pool = arr.map(i=>({ it:i, m:normName(i.name), b:normName(baseItemName(i.name)) })).filter(x=>x.m);
+  _poolCache = { arr, at, len: arr.length, pool };
+  return pool;
+}
 function findStockItem(name){
   const n = normName(name);
   if(!n) return null;
-  let hit = DB.items.find(i => normName(i.name) === n);
-  if(hit) return hit;
-  // 模糊包含匹配：库存名包含需求名，或需求名包含库存名
-  const cands = DB.items.filter(i=>{
-    const m = normName(i.name);
-    if(!m) return false;
-    return m.includes(n) || n.includes(m);
-  });
-  if(!cands.length) return null;
-  // 取名字最长的那个，命中更精确
-  cands.sort((a,b)=> normName(b.name).length - normName(a.name).length);
-  return cands[0];
+  const pool = itemPool();
+  if(!pool.length) return null;
+  // 1) 完全一样
+  let hit = pool.find(x=>x.m === n) || pool.find(x=>x.b === n);
+  if(hit) return hit.it;
+  // 2) 库存名更长：只能「以需求名结尾」，或「以需求名开头 + 尾巴是允许的形态词」
+  const longer = pool.filter(x=>x.b.length > n.length && (x.b.endsWith(n) || x.b.startsWith(n)));
+  if(longer.length){
+    const strict = longer.filter(x=>x.b.endsWith(n) || OK_NAME_SUFFIX.indexOf(x.b.slice(n.length)) >= 0);
+    if(strict.length){
+      strict.sort((a,b)=>a.b.length - b.b.length);   // 差得最少的那个最像
+      return strict[0].it;
+    }
+  }
+  // 3) 需求名更长：库存名是它的开头才算（墨鱼干 ← 墨鱼）
+  const shorter = pool.filter(x=>x.b.length < n.length && n.startsWith(x.b));
+  if(shorter.length){
+    shorter.sort((a,b)=>b.b.length - a.b.length);
+    return shorter[0].it;
+  }
+  return null;
 }
 
 function toBase(qty, unit){
@@ -2296,6 +2351,17 @@ function dishRecipes(dish){
     }));
   }
   return [{ name:'默认配方', servings: normServings(dish.servings, 1), ings: Array.isArray(dish.ings) ? dish.ings : [] }];
+}
+
+/* 按配方名找配方：计划里记的是名字，配方改名/删了找不到就返回 null，让调用方退回自动挑 */
+function recipeByName(dish, name){
+  const recs = dishRecipes(dish);
+  const n = String(name||'').trim();
+  if(n){
+    const i = recs.findIndex(r=>r && r.name === n);
+    if(i >= 0) return { recipe: recs[i], index: i, recs };
+  }
+  return null;
 }
 
 /* 食材名是不是「水」：水只是记配比用的，不参与库存判断，也绝不报缺料 */
@@ -3031,7 +3097,8 @@ function planEntryInfo(e){
     return it ? { kind:'premade', id: id, it: it, portion: portion, name: it.name } : null;
   }
   const d = DB.dishes.find(x=>x.id === id);
-  return d ? { kind:'dish', id: id, d: d, portion: portion, name: d.name } : null;
+  return d ? { kind:'dish', id: id, d: d, portion: portion, name: d.name,
+               recipe: String((e && e.recipe) || '').trim() } : null;
 }
 
 /* 把若干天内的计划摊平（采购清单、角标都用它） */
@@ -3052,16 +3119,21 @@ function hasPlanFor(id){
 }
 
 /* 写入：某天某餐加一道（同一道菜重复加就改份量） */
-function putPlanEntry(dayKey, meal, id, portion){
+function putPlanEntry(dayKey, meal, id, portion, recipe){
   if(!DB.plan) DB.plan = {};
   if(!DB.plan[dayKey]) DB.plan[dayKey] = emptyDay();
   const day = DB.plan[dayKey];
   if(!Array.isArray(day[meal])) day[meal] = [];
   const arr = day[meal];
   const p = normPortion(portion);
+  const rn = String(recipe || '').trim();          // 这道菜用哪个配方（没选就留空，按「能做优先」自动挑）
   const hit = arr.find(e=>String(e.id) === String(id));
-  if(hit) hit.portion = p;
-  else arr.push({ id: String(id), portion: p });
+  if(hit){
+    hit.portion = p;
+    if(rn) hit.recipe = rn; else delete hit.recipe;
+  }else{
+    arr.push(rn ? { id: String(id), portion: p, recipe: rn } : { id: String(id), portion: p });
+  }
 }
 function setPlanMeal(dayKey, meal, arr){
   if(!DB.plan) DB.plan = {};
@@ -3101,7 +3173,7 @@ function planRowHTML(dayKey, meal, e){
   const pic = info.kind === 'premade'
     ? `<div class="thumb">🍱</div>`
     : `<div class="thumb ph">${phCell(info.d, info.d.emoji || '🍲', {thumb:true})}</div>`;
-  let meta = '', lack = '';
+  let meta = '', lack = '', rcpChip = '';
   const acc = (_LEDGER && _LEDGER.entries) ? _LEDGER.entries[dayKey + '|' + meal + '|' + String(e.id)] : null;
   if(info.kind === 'premade'){
     meta = esc(info.it.sub || '未分类') + ' · 剩 ' + info.it.qty + esc(info.it.unit || '') + '（' + round(humansOfItem(info.it)) + ' 人份）';
@@ -3110,6 +3182,13 @@ function planRowHTML(dayKey, meal, e){
       lack = `<div class="lack2">${dl != null && dl < 0 ? '这份已经过期了' : '现成的不够，差 ' + round(acc ? (acc.humans - acc.take) : info.portion) + ' 人份'}</div>`;
     }
   }else{
+    const recs0 = dishRecipes(info.d);
+    rcpChip = '';
+    if(recs0.length > 1){                       // 多配方：卡上直接标出用的是哪份，点一下能换
+      const cur0 = (info.recipe && recs0.find(r=>r.name === info.recipe))
+                || ((pickRecipe(info.d) || {}).recipe) || recs0[0];
+      rcpChip = `<button class="pchip rchip" onclick="openRecipePick('${dayKey}','${meal}','${esc(String(e.id))}')">🧾 ${esc(cur0.name)}</button>`;
+    }
     meta = esc(info.d.cat) + ' · ' + (info.d.time || 0) + ' 分钟';
     if(acc){
       meta += ' · 需 ' + round(acc.humans) + ' 人份';
@@ -3123,7 +3202,7 @@ function planRowHTML(dayKey, meal, e){
   return `<div class="plan-row">${pic}
     <div class="cbody">
       <div class="cname">${esc(info.name)}
-        <button class="pchip" onclick="openPortionEdit('${dayKey}','${meal}','${esc(String(e.id))}')">${portionTxt(info.portion)}</button>
+        <button class="pchip" onclick="openPortionEdit('${dayKey}','${meal}','${esc(String(e.id))}')">${portionTxt(info.portion)}</button>${rcpChip}
       </div>
       <div class="cmeta">${meta}</div>${lack}
     </div>${xBtn}</div>`;
@@ -3181,17 +3260,28 @@ function renderPlan(){
 function setRecMode(m){ state.recMode = m; renderPlan(); }
 
 /* ---------- 计划：加菜弹层（哪天 / 哪餐 / 份量） ---------- */
-function openPlanAdd(id, dayKey, meal){
+function openPlanAdd(id, dayKey, meal, recipe){
   const days = planDayList();
   let dk = days.some(d=>d.key === dayKey) ? dayKey
          : (days.some(d=>d.key === state.planDay) ? state.planDay : days[0].key);
   let ml = MEAL_META[meal] ? meal : (MEAL_META[state.planMealAdd] ? state.planMealAdd : defaultMeal());
   let part = 1;
   let name = '';
+  let recList = [], rcpPick = '';
   if(String(id).indexOf('p:') === 0){
     const it = DB.items.find(x=>'p:' + x.id === id); if(it) name = it.name;
   }else{
-    const d = DB.dishes.find(x=>x.id === id); if(d) name = d.name;
+    const d = DB.dishes.find(x=>x.id === id);
+    if(d){
+      name = d.name;
+      const recs = dishRecipes(d);
+      if(recs.length > 1){
+        recList = recs;
+        const auto = pickRecipe(d);
+        rcpPick = String(recipe||'').trim() && recs.some(r=>r.name === recipe) ? String(recipe).trim()
+               : ((auto && auto.recipe) ? auto.recipe.name : recs[0].name);
+      }
+    }
   }
   const body = `
     ${name ? `<div class="hint" style="margin:0 0 10px;font-size:12.5px;color:var(--ink);font-weight:600">${esc(name)}</div>` : ''}
@@ -3203,13 +3293,18 @@ function openPlanAdd(id, dayKey, meal){
       <div class="unit-chips" id="paMeals">${PLAN_MEALS.map(([m,nm2,ic])=>
         `<button type="button" class="uchip${m === ml ? ' on' : ''}" data-k="${m}">${ic} ${nm2}</button>`).join('')}</div>
     </div>
+    ${recList.length ? `<div class="field"><label>用哪个配方（这道菜有 ${recList.length} 个）</label>
+      <div class="unit-chips" id="paRcp">${recList.map(r=>
+        `<button type="button" class="uchip${r.name === rcpPick ? ' on' : ''}" data-k="${esc(r.name)}">${esc(r.name)}<i style="font-style:normal;font-size:10.5px;opacity:.7"> ${recipeServings(r)}人份</i></button>`).join('')}</div>
+      <div class="hint">决定食材怎么折算：配方写 4 人份、你排 3 人份，就只要 0.75 份的料。</div>
+    </div>` : ''}
     <div class="field"><label>吃几份</label>
       <div class="unit-chips" id="paPart">${PORTION_OPTS.map(p=>
         `<button type="button" class="uchip${p === 1 ? ' on' : ''}" data-k="${p}">${portionTxt(p)}</button>`).join('')}</div>
       <div class="hint">1 份＝菜谱上写的量。半份写 0.5，两个人吃一盘就 1 份；份量会同时放大食材用量和采购量。</div>
     </div>`;
   openSheet('加进计划', body, [{ label:'加入计划', onClick:()=>{
-      putPlanEntry(dk, ml, id, part);
+      putPlanEntry(dk, ml, id, part, recList.length ? rcpPick : '');
       state.planDay = dk; state.planMealAdd = ml;     // 加完顺手把计划页切到那一天
       saveNow(); renderPlan(); renderShop(); updateShopDot(); closeSheet();
       toast('已加入 ' + dayLabelOf(dk) + ' · ' + mealNameOf(ml) + ' ' + portionTxt(part));
@@ -3228,6 +3323,7 @@ function openPlanAdd(id, dayKey, meal){
       pickIn('#paDays', k=>{ dk = k; });
       pickIn('#paMeals', k=>{ ml = k; });
       pickIn('#paPart', k=>{ part = Number(k) || 1; });
+      pickIn('#paRcp', k=>{ rcpPick = k; });
     }
   });
 }
@@ -3249,7 +3345,7 @@ function openPortionEdit(dayKey, meal, id){
     { label:'移出计划', cls:'danger', onClick:()=>{ closeSheet(); removePlanEntry(dayKey, meal, id); }},
     { label:'保存', onClick:()=>{
       setPlanMeal(dayKey, meal, (planDayOf(dayKey)[meal] || []).map(e=>
-        String(e.id) === String(id) ? { id: String(e.id), portion: pick } : e));
+        String(e.id) === String(id) ? Object.assign({}, e, { portion: pick }) : e));
       saveNow(); renderPlan(); renderShop(); updateShopDot(); closeSheet();
       toast('份量改成 ' + portionTxt(pick));
     }}
@@ -3261,6 +3357,42 @@ function openPortionEdit(dayKey, meal, id){
     Array.from(cont.querySelectorAll('.uchip')).forEach(x=>x.classList.toggle('on', x === b));
     pick = Number(b.getAttribute('data-k')) || 1;
   });
+}
+
+/* 计划里换配方：同一道菜有几份配方，点哪份就用哪份算食材和采购 */
+function openRecipePick(dayKey, meal, id){
+  const arr = planDayOf(dayKey)[meal] || [];
+  const e = arr.find(x=>String(x.id) === String(id));
+  const d = DB.dishes.find(x=>x.id === String(id));
+  if(!e || !d) return;
+  const recs = dishRecipes(d);
+  if(recs.length < 2){ toast('这道菜只有一个配方'); return; }
+  const auto = pickRecipe(d);
+  const curName = (String(e.recipe||'').trim() && recs.some(r=>r.name === e.recipe))
+                ? String(e.recipe).trim()
+                : ((auto && auto.recipe) ? auto.recipe.name : recs[0].name);
+  const body = `<div class="hint" style="margin:0 0 10px">这道菜有 ${recs.length} 个配方。选哪一个，食材缺口和采购清单就按哪一个算。</div>
+    <div class="rcp-pick">${recs.map(r=>{
+      const res = evalIngs(r.ings);
+      const st = res.ok
+        ? '<span class="ok">食材齐</span>'
+        : `<span class="no">缺 ${res.missing.map(m=>esc(m.name)).join('、')}</span>`;
+      return `<button class="rp${r.name === curName ? ' on' : ''}" data-r="${esc(r.name)}">
+        <b>${esc(r.name)}${r.name === curName ? ' · 现在用的' : ''}</b>
+        <span>${recipeServings(r)} 人份 / 份 · ${st}</span>
+      </button>`;
+    }).join('')}</div>`;
+  openSheet('换配方 · ' + d.name, body, [], { onMount:(mask)=>{
+    mask.addEventListener('click', ev=>{
+      const b = ev.target.closest ? ev.target.closest('.rp') : null;
+      if(!b) return;
+      const nm = b.getAttribute('data-r');
+      setPlanMeal(dayKey, meal, (planDayOf(dayKey)[meal] || []).map(x=>
+        String(x.id) === String(id) ? Object.assign({}, x, { recipe: nm }) : x));
+      saveNow(); renderPlan(); renderShop(); updateShopDot(); closeSheet();
+      toast('这道菜改用配方：' + nm);
+    });
+  }});
 }
 
 /* ---------- 挑菜模式：从某餐进菜单攒菜，确认后才写进计划 ---------- */
@@ -3640,6 +3772,16 @@ function buildSupply(){
   }).sort((a,b)=>String(a.item.expire || '9999').localeCompare(String(b.item.expire || '9999')));
   return { food, pre };
 }
+/* 缺口怎么说：配方写「2 根」、库里按克算的时候，别把克数硬说成「根」 */
+function shortTxt(name, rest, unit, conv){
+  const u = String(unit || '').trim();
+  if(conv && conv.equiv && Number(conv.equiv.per) > 0){
+    const pieces = rest / Number(conv.equiv.per);
+    const txt = Math.abs(pieces - Math.round(pieces)) < 0.05 ? String(Math.round(pieces)) : String(round(pieces));
+    return name + ' 差 ' + txt + u + '（≈' + round(rest) + 'g）';
+  }
+  return name + ' 差 ' + round(fromDim(rest, unit)) + u;
+}
 function takeFromParts(p, base){
   if(!p || !(base > 0)) return 0;
   let need = base, got = 0;
@@ -3719,7 +3861,8 @@ function ledger(days){
     if(need <= 0){ entries[key] = rec; return; }
 
     const recs = dishRecipes(en.d);
-    const picked = pickRecipe(en.d);
+    const chosen = en.recipe ? recipeByName(en.d, en.recipe) : null;   // 计划里指定了配方就照它算
+    const picked = chosen || pickRecipe(en.d);
     const rcp = (picked && picked.recipe) || recs[0] || { servings:1, ings:[] };
     const k = need / recipeServings(rcp);            // 人份 ÷ 这份配方够几人吃
     const ings = Array.isArray(rcp.ings) ? rcp.ings : [];
@@ -3760,7 +3903,7 @@ function ledger(days){
         const rest = Math.max(0, bestBase - got);
         const r = touchFood(best, bestBase, 'alt', en.name);
         r.short += rest;
-        if(rest > 0){ rec.short.push(best.name + ' 差 ' + round(fromDim(rest, best.unit)) + (best.unit || '')); rec.ok = false; }
+        if(rest > 0){ rec.short.push(shortTxt(best.name, rest, best.unit, convDemand(best.name, 0, best.unit))); rec.ok = false; }
       }
     });
 
@@ -3779,7 +3922,7 @@ function ledger(days){
       const rest = Math.max(0, need0.base - got);
       if(rest > 0){
         r.short += rest;
-        rec.short.push(ing.name + ' 差 ' + round(fromDim(rest, ing.unit)) + (ing.unit || ''));
+        rec.short.push(shortTxt(ing.name, rest, ing.unit, convDemand(ing.name, 0, ing.unit)));
         rec.ok = false;
       }
     });
@@ -4714,23 +4857,23 @@ function usePremade(itemId){
 }
 
 /* ---------- 菜品详情 ---------- */
+/* 一道菜可能有几份配方（正常版 / 不放辣…）。详情页把每份都列出来，点标签切换：
+   - 每份配方都写清「这份够几人吃」，食材用量就是按那个人数填的
+   - 「加进计划」用的是当前选中的那份配方 */
 function openDishDetail(id){
   const d = DB.dishes.find(x=>x.id===id);
   if(!d) return;
   const st = dishStatus(d);
-  const r = st.r;
-  const stateTxt = st.ok
-    ? (st.byDrink
-        ? '库存有 ' + esc(st.dr.name) + ' ' + st.dr.qty + esc(st.dr.unit) + ' · 直接上'
-        : (st.byPremade
-            ? (st.pm && premadeOK(st.pm) ? '有预制菜 ' + st.pm.qty + esc(st.pm.unit) + ' · 热一下就行' : '已标为预制 · 热一下就行')
-            : '食材齐'))
-    : '缺 ' + r.missing.map(m=>esc(m.name)).join('、');
-  const stateColor = st.ok ? 'var(--green)' : 'var(--red)';
+  const recs = dishRecipes(d);
+  const auto = pickRecipe(d);
+  let selRcp = (auto && auto.recipe && recs.some(r=>r.name === auto.recipe.name))
+             ? auto.recipe.name
+             : ((recs[0] || {}).name || '');
   const pic = phCell(d, d.emoji || '🍲', {alt:d.name});
-  const ingHTML = (r.lines||[]).map(x=>{
+
+  const ingLineHTML = (x)=>{
     const ing = x.ing;
-    if(x.water){                                  // 水只记配比，不查库存
+    if(x.water){
       return `<div class="ing-line have">
         <span class="st">≈</span>
         <span class="nm">${esc(ing.name)} <span class="tag opt">配比</span></span>
@@ -4748,7 +4891,23 @@ function openDishDetail(id){
       <span class="nm">${esc(ing.name)} ${tag}</span>
       <span class="q">需 ${x.needTxt?esc(x.needTxt):'适量'} · ${esc(haveTxt)}${note?' · '+esc(note):''}</span>
     </div>`;
-  }).join('');
+  };
+
+  const secHTML = (r)=>{
+    const res = evalIngs(r.ings);
+    const stateTxt = res.ok ? '食材齐' : '缺 ' + res.missing.map(m=>esc(m.name)).join('、');
+    return `<div class="rcp-sec${r.name === selRcp ? '' : ' hide1'}" data-sec="${esc(r.name)}">
+      <div class="kv" style="margin-top:1px">
+        <span class="t" style="color:${res.ok?'var(--green)':'var(--red)'};font-weight:600">${stateTxt}</span>
+        <span class="t" style="color:#8A7A5E">🧾 这份够 ${recipeServings(r)} 人吃</span>
+        ${(res.optional && res.optional.length) ? `<span class="t" style="color:#A79E8C">可选缺 ${res.optional.length} 样</span>` : ''}
+      </div>
+      ${(res.lines||[]).map(ingLineHTML).join('') || '<div class="empty" style="padding:16px"><p style="font-size:13px">食材一栏还空着，纯抽象派做法</p></div>'}
+    </div>`;
+  };
+
+  const tabsHTML = recs.length > 1 ? `<div class="rcp-tabs" id="ddTabs">${recs.map(r=>
+      `<button class="rt${r.name === selRcp ? ' on' : ''}" data-r="${esc(r.name)}">${esc(r.name)}<i>${recipeServings(r)}人份</i></button>`).join('')}</div>` : '';
 
   const inCart = hasPlanFor(d.id);
   const body = `
@@ -4758,21 +4917,36 @@ function openDishDetail(id){
       ${isPremade(d)?'<span class="t tag premade">🍱 预制</span>':''}
       <span class="t">⏱ ${d.time} 分钟</span>
       <span class="t" style="color:#E9A93B">${'★'.repeat(d.rating)}${'☆'.repeat(5-d.rating)}</span>
-      <span class="t" style="color:${stateColor}">${stateTxt}</span>
-      ${(r.optional&&r.optional.length)?`<span class="t" style="color:#A79E8C">可选缺 ${r.optional.length} 样</span>`:''}
-      ${r.recipeCount>1?`<span class="t" style="color:#8A7A5E">🧾 用配方：${esc(r.recipe.name)}（${r.recipeCount} 个里挑的）</span>`:''}
-      ${st.ok && st.byPremade ? '<span class="t" style="color:#A79E8C">下面是现做需要的食材</span>' : ''}
-      ${st.ok && st.byDrink ? '<span class="t" style="color:#A79E8C">库存里就有，下面是现做需要的食材</span>' : ''}
+      <span class="t" style="color:${st.ok?'var(--green)':'var(--red)'}">${st.ok?'食材齐':'缺 '+st.r.missing.map(m=>esc(m.name)).join('、')}</span>
+      ${st.ok && st.byPremade ? '<span class="t" style="color:#A79E8C">库存有预制菜，热一下就行</span>' : ''}
+      ${st.ok && st.byDrink ? '<span class="t" style="color:#A79E8C">库存里就有，不用现做</span>' : ''}
     </div>
-    <div class="section-title" style="margin-top:4px">${r.recipeCount>1?'本配方所需食材':'所需食材'}<span class="line"></span></div>
-    ${ingHTML || '<div class="empty" style="padding:20px"><p style="font-size:13px">食材一栏还空着，纯抽象派做法</p></div>'}
+    ${tabsHTML}
+    <div class="section-title" style="margin-top:6px">${recs.length>1?'这份配方的食材':'所需食材'}<span class="line"></span></div>
+    <div id="ddSecs">${recs.map(secHTML).join('')}</div>
+    ${recs.length>1?`<div class="hint" style="margin-top:8px">这道菜有 ${recs.length} 份配方，上面点标签切换。加进计划时按你正看着的这份算食材。</div>`:''}
   `;
   const acts = [
     {label:'编辑', cls:'ghost', onClick:()=>{ closeSheet(); openDishForm(d.id); }},
     {label: inCart ? '已排进计划 · 再加一次' : '加进计划', cls: inCart ? '' : 'ghost',
-     onClick:()=>{ closeSheet(); openPlanAdd(d.id); }}
+     onClick:()=>{ closeSheet(); openPlanAdd(d.id, undefined, undefined, recs.length>1 ? selRcp : ''); }}
   ];
-  openSheet(d.name, body, acts);
+  openSheet(d.name, body, acts, { onMount:(mask)=>{
+    const tabs = mask.querySelector('#ddTabs');
+    if(!tabs) return;
+    tabs.addEventListener('click', ev=>{
+      const b = ev.target.closest ? ev.target.closest('.rt') : null;
+      if(!b) return;
+      const nm = b.getAttribute('data-r');
+      selRcp = nm;
+      Array.from(tabs.querySelectorAll('.rt')).forEach(x=>x.classList.toggle('on', x === b));
+      Array.from(mask.querySelectorAll('.rcp-sec')).forEach(sec=>{
+        sec.classList.toggle('hide1', sec.getAttribute('data-sec') !== nm);
+      });
+      const title = mask.querySelector('.section-title');
+      if(title) title.innerHTML = '这份配方的食材<span class="line"></span>';
+    });
+  }});
 }
 
 /* ---------- 菜品表单 ---------- */
