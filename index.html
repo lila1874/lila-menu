@@ -438,6 +438,12 @@ input:focus,select:focus,textarea:focus{outline:none;}
 .field .hint{font-size:11px;color:var(--ink3);margin-top:5px;}
 .twocol{display:flex;gap:9px;}
 .twocol > *{flex:1;min-width:0;}
+/* 单位快捷芯片：不用原生 datalist —— 安卓上那个下拉会跟着输入框上下跳 */
+.unit-chips{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:8px 1px 2px;scrollbar-width:none;}
+.unit-chips::-webkit-scrollbar{display:none;}
+.unit-chips .uchip{flex:0 0 auto;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;
+  font-size:12.5px;color:var(--ink2);line-height:1;white-space:nowrap;}
+.unit-chips .uchip.on{background:var(--primary-soft);border-color:#F6C9B7;color:var(--primary);font-weight:600;}
 .opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
 .opt{padding:10px;border-radius:12px;border:1px solid var(--line);background:#fff;text-align:center;font-size:13px;color:var(--ink2);}
 .opt.on{background:var(--primary-soft);border-color:#F6C9B7;color:var(--primary);font-weight:600;}
@@ -2946,6 +2952,29 @@ function subHintOf(cat){
   if(cat === '食材') return '粮油米面 / 调味料 / 蔬菜豆制品 / 肉禽水产 / 水果 / 干货；选好会自动带出默认保质期和储存条件';
   return '这一类的细分可以自己定（侧边栏「⚙️ 分类管理」里加减）；选好会自动带出默认储存条件';
 }
+/* ---------- 单位快捷选择 ----------
+   按分类给一套常用单位，再并上「家里已经用过的」，最多 12 个。
+   特意不用 <datalist>：安卓 Chrome/WebView 的原生下拉锚在输入框上，
+   键盘一开就会跟着输入框上下跳，还会盖住输入框本身，所以换成一排可横滑的芯片。 */
+const UNIT_PICK = {
+  '食材': ['g','kg','ml','L','个','颗','斤','把','袋','包','盒','瓶'],
+  '预制菜': ['人份','份','盒','袋','个','瓶'],
+  '零食': ['袋','包','盒','罐','瓶','个','片','块'],
+  '酒水饮料': ['瓶','罐','盒','袋','L','ml','提','个']
+};
+function unitChipList(cat, cur){
+  const out = [], seen = {};
+  const push = (u)=>{
+    const v = String(u == null ? '' : u).trim();
+    if(!v || seen[v]) return;
+    seen[v] = 1; out.push(v);
+  };
+  push(cur);
+  (UNIT_PICK[cat] || UNIT_PICK['食材']).forEach(push);
+  (DB.items || []).forEach(i=>{ if(i && i.cat === cat) push(i.unit); });
+  return out.slice(0, 12);
+}
+
 function openItemForm(id){
   const it = id ? DB.items.find(x=>x.id===id) : null;
   // 新建时：如果在库存的某个分类（含二级）里点的「＋」，就默认落到那个分类
@@ -2969,9 +2998,10 @@ function openItemForm(id){
     <div class="field"><label>数量与单位</label>
       <div class="twocol">
         <input id="f_qty" type="number" step="any" value="${f.qty}" placeholder="数量">
-        <input id="f_unit" type="text" list="unitList" value="${esc(f.unit)}" placeholder="单位">
+        <input id="f_unit" type="text" value="${esc(f.unit)}" placeholder="单位" autocomplete="off">
       </div>
-      <div class="hint">单位随你写：称重用 g / kg，液体用 ml / L，论个用 个 / 袋 / 瓶；<b>预制菜默认「人份」，数量填人数</b>（2 个人吃就写 2，显示成 2人份，不会算错账）</div>
+      <div class="unit-chips" id="unitChips">${unitChipList(f.cat, f.unit).map(u=>`<button type="button" class="uchip${u===String(f.unit||'').trim()?' on':''}" data-unit="${esc(u)}">${esc(u)}</button>`).join('')}</div>
+      <div class="hint">点一下上面的常用单位就能填，也能自己写：称重用 g / kg，液体用 ml / L，论个用 个 / 袋 / 瓶；<b>预制菜默认「人份」，数量填人数</b>（2 个人吃就写 2，显示成 2人份，不会算错账）</div>
       <div class="hint" id="unitHint" style="display:none;color:#b26a00">🍱 预制菜按份记：数量写够几个人吃，单位保留「人份」就好（想改成 份 / 盒 也行，它不挑）</div>
     </div>
     <div class="field"><label>保质期</label>
@@ -3085,6 +3115,26 @@ function openItemForm(id){
       setExpMode('date', false);
 
       const syncUnitHint = ()=> { if(hintBox) hintBox.style.display = (mask._sel.cat === '预制菜') ? 'block' : 'none'; };
+      // 单位芯片：点一下直接填好；换分类时换成该分类的常用单位（都在文档流里，不会像原生下拉那样上下跳）
+      const chipsBox = mask.querySelector('#unitChips');
+      const syncUnitChips = ()=>{
+        if(!chipsBox) return;
+        const v = unitBox ? String(unitBox.value||'').trim() : '';
+        chipsBox.innerHTML = unitChipList(mask._sel.cat, v).map(u=>
+          `<button type="button" class="uchip${u===v?' on':''}" data-unit="${esc(u)}">${esc(u)}</button>`
+        ).join('');
+      };
+      if(chipsBox){
+        chipsBox.addEventListener('click', e=>{
+          const b = e.target.closest ? e.target.closest('.uchip') : null;
+          if(!b || !unitBox) return;
+          unitBox.value = b.getAttribute('data-unit') || '';
+          syncUnitChips();
+          unitBox.dispatchEvent(new Event('input', { bubbles:true }));
+        });
+        if(unitBox) unitBox.addEventListener('input', syncUnitChips);
+        syncUnitChips();
+      }
       const syncStorageBtns = ()=>{
         $$('[data-storage]', mask).forEach(b=>b.classList.toggle('on', b.dataset.storage === mask._sel.storage));
       };
@@ -3185,7 +3235,7 @@ function openItemForm(id){
         if(unitBox && nv && (!unitBox.value.trim() || isDefaultUnit(unitBox.value.trim()) || unitBox.value.trim() === unitOfCat(prev))){
           unitBox.value = nv;
         }
-        syncUnitHint(); syncSubField(); syncDrinkUI(); applyDefaults();
+        syncUnitHint(); syncUnitChips(); syncSubField(); syncDrinkUI(); applyDefaults();
       });
       if(nameBox){
         nameBox.addEventListener('input', ()=>{
@@ -3198,7 +3248,7 @@ function openItemForm(id){
         autoStore = '';           // 用户自己点过，之后不再自动改
         syncStorageBtns();
       });
-      syncUnitHint(); syncSubField(); syncStorageBtns(); syncDrinkUI();
+      syncUnitHint(); syncUnitChips(); syncSubField(); syncStorageBtns(); syncDrinkUI();
       if(!id){ applyDefaults(); }        // 新增时先按默认值填一遍
       else if(!f.expire){ applyDefaults(); }
     }
@@ -3609,12 +3659,20 @@ function sugShow(el){
   const w = Math.max(r.width, 128);
   let left = r.left;
   if(left + w > window.innerWidth - 8) left = window.innerWidth - 8 - w;
+  // 安卓键盘弹出时可视区（visualViewport）会缩小、整体上移，用它的底边判断放不下就翻到上面
+  const vv = window.visualViewport;
+  const visBottom = vv ? (vv.offsetTop + vv.height) : window.innerHeight;
   let top = r.bottom + 6;
   const h = Math.min(box.scrollHeight || 0, 158);
-  if(top + h > window.innerHeight - 8) top = Math.max(8, r.top - 6 - h);  // 空间不够就翻到上方
+  if(top + h > visBottom - 8) top = Math.max(8, r.top - 6 - h);  // 空间不够就翻到上方
   box.style.width = w + 'px';
   box.style.left = Math.max(8, left) + 'px';
   box.style.top = top + 'px';
+}
+/* 键盘开合、页面被顶上去时，浮层跟着输入框重算位置，而不是原地不动/突然消失 */
+function sugReposition(){
+  if(!sugEl || sugEl.style.display !== 'block' || !sugTarget) return;
+  sugShow(sugTarget);
 }
 function sugHide(){
   if(sugEl) sugEl.style.display = 'none';
@@ -3631,8 +3689,17 @@ document.addEventListener('focusin', e=>{
 document.addEventListener('focusout', e=>{
   if(e.target && e.target.matches && e.target.matches('.in-name,.in-unit')) setTimeout(sugHide, 140);
 });
-window.addEventListener('scroll', sugHide, true);
-window.addEventListener('resize', sugHide);
+window.addEventListener('scroll', ()=>{
+  if(!sugEl || sugEl.style.display !== 'block') return;
+  // 正在输入的框还聚焦着（比如键盘把表单顶上去）就跟过去，否则收起来
+  if(sugTarget && document.activeElement === sugTarget) sugReposition();
+  else sugHide();
+}, true);
+window.addEventListener('resize', ()=>{ if(sugEl && sugEl.style.display === 'block') sugReposition(); else sugHide(); });
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize', sugReposition);
+  window.visualViewport.addEventListener('scroll', sugReposition);
+}
 
 /* ---------- 图片压缩 ----------
    目标：单张压到 40KB 以内（WebP），长边 480
