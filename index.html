@@ -330,6 +330,28 @@ input:focus,select:focus,textarea:focus{outline:none;}
   position:absolute;top:8px;right:8px;background:var(--primary);color:#fff;font-size:10px;
   padding:2px 7px;border-radius:7px;font-weight:600;
 }
+
+/* ===== 挑菜模式：卡片右下角小加号 + 底部确认条 ===== */
+.pick-plus{
+  position:absolute;left:8px;top:50px;width:27px;height:27px;border-radius:50%;
+  background:rgba(255,255,255,.95);color:var(--ink2);display:grid;place-items:center;
+  font-size:16px;font-weight:700;line-height:1;border:1px solid var(--line);
+  box-shadow:0 2px 8px rgba(0,0,0,.10);
+}
+.pick-plus.on{background:var(--green);color:#fff;border-color:var(--green);}
+.dish.picked{border-color:var(--green);box-shadow:0 6px 18px rgba(80,140,90,.16);}
+.pickbar{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:66px;width:100%;max-width:560px;z-index:46;
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.98);
+  border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.06);
+  display:flex;align-items:center;gap:10px;
+}
+.pickbar .pb-txt{flex:1;min-width:0;font-size:12px;color:var(--ink2);line-height:1.5;}
+.pickbar .pb-txt b{color:var(--primary);font-size:15px;}
+.pickbar .pb-txt em{font-style:normal;color:var(--ink);font-weight:600;}
+.pickbar .pb-btns{display:flex;gap:8px;flex:none;}
+.pickbar .pb-btns .btn{width:auto;padding:9px 16px;font-size:13px;}
+body.picking .view{padding-bottom:118px;}
 /* 预制菜标注 */
 .premade-mark{
   position:absolute;bottom:6px;right:6px;background:rgba(94,139,79,.94);color:#fff;font-size:10px;
@@ -358,6 +380,53 @@ input:focus,select:focus,textarea:focus{outline:none;}
 .cart-row .lack2{font-size:11px;color:var(--red);margin-top:3px;}
 .x-btn{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:#F6F2EA;color:var(--ink2);font-size:14px;flex:none;}
 .x-btn:active{background:var(--red-soft);color:var(--red);}
+
+/* ===== 一周计划 ===== */
+.plan-days{display:flex;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:3px 1px 5px;scrollbar-width:none;}
+.plan-days::-webkit-scrollbar{display:none;}
+.pday{flex:0 0 auto;position:relative;min-width:60px;padding:8px 10px 7px;border-radius:14px;background:#fff;
+  border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:2px;}
+.pday b{font-size:13px;color:var(--ink);font-weight:600;}
+.pday span{font-size:11px;color:var(--ink3);}
+.pday.on{background:var(--primary-soft);border-color:#F6C9B7;}
+.pday.on b{color:var(--primary);}
+.pday .pdnum{position:absolute;top:-5px;right:-4px;min-width:17px;height:17px;border-radius:9px;background:var(--primary);
+  color:#fff;font-size:10px;font-style:normal;display:grid;place-items:center;padding:0 4px;}
+.meal-card{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:12px;margin-bottom:11px;}
+.meal-head{display:flex;align-items:center;gap:7px;margin-bottom:8px;}
+.meal-head b{font-size:14px;}
+.meal-head .sp{flex:1;}
+.meal-head .cnt{font-size:11px;color:var(--ink3);}
+.meal-head .mi{font-size:15px;}
+.plan-row{display:flex;gap:9px;align-items:center;padding:8px 0;border-top:1px dashed #F0E8DA;}
+.plan-row .thumb{width:42px;height:42px;border-radius:11px;flex:none;display:grid;place-items:center;font-size:20px;
+  background:linear-gradient(140deg,#F6EFE3,#EFE5D4);overflow:hidden;}
+.plan-row .thumb img{width:100%;height:100%;object-fit:cover;}
+.plan-row .cbody{flex:1;min-width:0;}
+.plan-row .cname{font-weight:600;font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.plan-row .cmeta{font-size:11px;color:var(--ink2);margin-top:2px;}
+.plan-row .lack2{font-size:11px;color:var(--red);margin-top:2px;}
+.pchip{padding:2px 8px;border-radius:9px;background:var(--primary-soft);color:var(--primary);
+  font-size:11px;font-weight:600;border:1px solid #F6C9B7;}
+.meal-empty{font-size:12px;color:var(--ink3);padding:6px 2px 8px;}
+
+/* ===== 采购清单 ===== */
+.shop-grp{display:flex;align-items:center;gap:7px;margin:12px 2px 7px;font-size:12.5px;color:var(--ink2);font-weight:600;}
+.shop-grp .n{color:var(--ink3);font-weight:400;font-size:11px;}
+.shop-row{display:flex;gap:9px;align-items:flex-start;padding:10px 11px;border-radius:14px;background:#fff;
+  box-shadow:var(--shadow);margin-bottom:7px;}
+.shop-row.opt{opacity:.55;}
+.shop-row.got{opacity:.45;}
+.shop-row.got .sn{text-decoration:line-through;}
+.shop-box{width:22px;height:22px;border-radius:7px;border:1.5px solid #DCD2C0;flex:none;display:grid;place-items:center;
+  font-size:13px;color:#fff;background:#fff;margin-top:1px;}
+.shop-box.on{background:var(--green);border-color:var(--green);}
+.shop-row .sb{flex:1;min-width:0;}
+.shop-row .sn{font-size:14px;font-weight:600;color:var(--ink);}
+.shop-row .sq{font-size:11.5px;color:var(--ink2);margin-top:2px;line-height:1.6;}
+.shop-row .sd{font-size:11px;color:var(--ink3);margin-top:2px;line-height:1.5;}
+.shop-tag{font-size:10px;padding:1px 6px;border-radius:7px;background:#F3EEE4;color:var(--ink3);margin-left:5px;}
+.shop-tag.alt{background:#EAF1F6;color:#4E7FA3;}
 
 .summary{padding:15px;border-radius:var(--r);background:#fff;box-shadow:var(--shadow);margin-top:6px;}
 .summary .row{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);padding:4px 0;}
@@ -650,14 +719,21 @@ body.in-settings .view{padding-bottom:36px;}
       </div>
     </section>
 
-    <!-- ============ 界面三：今日点菜 ============ -->
-    <section class="view" id="view-cart">
+    <!-- ============ 界面三：一周计划（替代原来的今日点菜） ============ -->
+    <section class="view" id="view-plan">
       <div class="pane">
-        <div id="cartBody"></div>
+        <div id="planBody"></div>
       </div>
     </section>
 
-    <!-- ============ 界面四：设置（独立页面） ============ -->
+    <!-- ============ 界面四：采购清单 ============ -->
+    <section class="view" id="view-shop">
+      <div class="pane">
+        <div id="shopBody"></div>
+      </div>
+    </section>
+
+    <!-- ============ 界面五：设置（独立页面） ============ -->
     <section class="view" id="view-settings">
       <div class="pane">
         <div id="settingsBody"></div>
@@ -667,10 +743,19 @@ body.in-settings .view{padding-bottom:36px;}
 
   <button class="fab" id="fab" onclick="onFab()">＋</button>
 
+  <div class="pickbar" id="pickBar" style="display:none">
+    <div class="pb-txt">已挑 <b id="pickCount">0</b> 道 · 加到 <em id="pickTarget"></em></div>
+    <div class="pb-btns">
+      <button class="btn small ghost" onclick="cancelPick()">取消</button>
+      <button class="btn small" onclick="confirmPick()">确认</button>
+    </div>
+  </div>
+
   <nav class="tabbar">
     <button class="tab on" data-tab="stock" onclick="switchTab('stock')"><span class="ti">🧺</span>库存</button>
     <button class="tab" data-tab="menu" onclick="switchTab('menu')"><span class="ti">🍽️</span>菜单</button>
-    <button class="tab" data-tab="cart" onclick="switchTab('cart')"><span class="ti">🛒</span>今日点菜<span class="dot" id="cartDot" style="display:none">0</span></button>
+    <button class="tab" data-tab="plan" onclick="switchTab('plan')"><span class="ti">📅</span>计划<span class="dot" id="planDot" style="display:none">0</span></button>
+    <button class="tab" data-tab="shop" onclick="switchTab('shop')"><span class="ti">🛒</span>采购<span class="dot" id="cartDot" style="display:none">0</span></button>
   </nav>
 </div>
 
@@ -1182,6 +1267,54 @@ function migrateDishes(){
   });
 }
 
+/* 计划数据校验：只认今天起 7 天内的 YYYY-MM-DD 键、只留三餐数组、清掉不存在的菜 */
+function migratePlan(){
+  if(!DB) return;
+  if(!DB.plan || typeof DB.plan !== 'object' || Array.isArray(DB.plan)) DB.plan = {};
+  if(!Array.isArray(DB.shopExtra)) DB.shopExtra = [];
+  if(!Array.isArray(DB.shopGot)) DB.shopGot = [];
+  const keepKeys = {};
+  planDayList().forEach(d=>{ keepKeys[d.key] = 1; });
+  const ids = {};
+  DB.dishes.forEach(d=>{ if(d && d.id) ids['d:' + d.id] = 1; });
+  DB.items.forEach(i=>{ if(i && i.id) ids['p:' + i.id] = 1; });
+  const out = {};
+  Object.keys(DB.plan).forEach(k=>{
+    if(!keepKeys[k]) return;                       // 太旧或不是合法日期，直接丢掉
+    const day = DB.plan[k] || {};
+    const nd = emptyDay();
+    let any = false;
+    PLAN_MEALS.forEach(([m])=>{
+      const arr = Array.isArray(day[m]) ? day[m] : [];
+      const seen = {};
+      arr.forEach(e=>{
+        const id = String((e && e.id) || '');
+        if(!ids[id] || seen[id]) return;           // 菜被删了 / 重复条目
+        seen[id] = 1;
+        nd[m].push({ id: id, portion: normPortion(e && e.portion) });
+        any = true;
+      });
+    });
+    if(any) out[k] = nd;
+  });
+  DB.plan = out;
+  // 旧的「今日点菜」清单 → 一次性并进今天晚餐（保底不丢，cart 本身不清，免得和别的设备打架）
+  if(!DB.planMigrated){
+    if(Array.isArray(DB.cart) && DB.cart.length){
+      const tk = todayKey();
+      DB.cart.forEach(id=>{ if(ids['d:' + id] || ids['p:' + id]) putPlanEntry(tk, 'dinner', id, 1); });
+    }
+    DB.planMigrated = true;
+  }
+  // 已买勾选只留还需要的
+  DB.shopGot = DB.shopGot.map(x=>normName(x)).filter(Boolean).slice(0, 400);
+  DB.shopExtra = DB.shopExtra.filter(x=>x && typeof x === 'object' && String(x.name || '').trim()).map(x=>({
+    id: String(x.id || uid()), name: String(x.name).trim(),
+    qty: String(x.qty == null ? '' : x.qty).trim(), unit: String(x.unit || '').trim(),
+    note: String(x.note || '').trim(), done: !!x.done
+  }));
+}
+
 let DB = null;
 function load(){
   try{
@@ -1191,16 +1324,22 @@ function load(){
       o.items = Array.isArray(o.items)?o.items:[];
       o.dishes = Array.isArray(o.dishes)?o.dishes:[];
       o.cart = Array.isArray(o.cart)?o.cart:[];
+      o.plan = (o.plan && typeof o.plan === 'object') ? o.plan : {};
+      o.shopExtra = Array.isArray(o.shopExtra)?o.shopExtra:[];
+      o.shopGot = Array.isArray(o.shopGot)?o.shopGot:[];
       if(typeof o.warnDays !== 'number') o.warnDays = 3;
       o.prefs = normPrefs(o.prefs);
       DB = o;
       migrateItems();
       migrateDishes();
+      migratePlan();
       return;
     }
   }catch(e){ console.warn('读取本地数据失败', e); }
   DB = seedData();
+  DB.plan = {}; DB.shopExtra = []; DB.shopGot = [];
   DB._editedAt = 0;          // 示例数据不算"真人修改"，首次连云端时不会被误上传
+  migratePlan();
   save(false);
 }
 let _saveTimer = null;
@@ -1224,7 +1363,7 @@ function save(markEdit){
 /* =========================================================
    两条线分开存：
    · 个性化设置（跟账号走）：背景色 / 保质期展示 / 临期天数 / 家庭名称
-   · 家庭数据（跟家庭码走）：库存 / 菜单 / 今日点菜
+   · 家庭数据（跟家庭码走）：库存 / 菜单 / 计划 / 采购
    ========================================================= */
 const PREFS_KEY = 'jiacai.prefs.v1';
 const FAM_KEY   = 'jiacai.fam.v1';
@@ -1278,6 +1417,7 @@ function currentFid(){ return PREFS.cur || ''; }
 function snapFromDB(){
   return {
     items: DB.items, dishes: DB.dishes, cart: DB.cart, cats: catsList(),
+    plan: DB.plan || {}, shopExtra: DB.shopExtra || [], shopGot: DB.shopGot || [],
     _editedAt: DB._editedAt || 0,
     seen: SYNC.lastSeen || '', dirty: !!SYNC.dirty
   };
@@ -1286,8 +1426,12 @@ function applySnap(s){
   DB.items = Array.isArray(s.items) ? s.items : [];
   DB.dishes = Array.isArray(s.dishes) ? s.dishes : [];
   DB.cart = Array.isArray(s.cart) ? s.cart : [];
+  DB.plan = (s.plan && typeof s.plan === 'object') ? s.plan : {};
+  DB.shopExtra = Array.isArray(s.shopExtra) ? s.shopExtra : [];
+  DB.shopGot = Array.isArray(s.shopGot) ? s.shopGot : [];
   DB.cats = Array.isArray(s.cats) ? s.cats : DB.cats;
   DB._editedAt = s._editedAt || 0;
+  migratePlan();
   migrateItems();
   migrateDishes();
   mirrorPrefs();
@@ -1491,6 +1635,7 @@ async function doBindFamily(){
   if(hasCloud){
     famCache[fid] = {
       items: row.data.items || [], dishes: row.data.dishes || [], cart: row.data.cart || [],
+      plan: row.data.plan || {}, shopExtra: row.data.shopExtra || [], shopGot: row.data.shopGot || [],
       cats: Array.isArray(row.data.cats) ? row.data.cats : DB.cats,
       _editedAt: row.data._editedAt || 0, seen: row.updated_at || '', dirty: false
     };
@@ -1551,6 +1696,7 @@ function isLoggedIn(){ return !!(SYNC.enabled && SYNC.url && SYNC.key && PREFS.a
 function enterDemo(){
   demoMode = true;
   DB = seedData();
+  DB.plan = {}; DB.shopExtra = []; DB.shopGot = [];
   DB._editedAt = 0;
   mirrorPrefs();
   renderDemoBar();
@@ -1693,6 +1839,7 @@ async function signupAccount(){
   if(fd){
     famCache[fid] = {
       items: fd.items || [], dishes: fd.dishes || [], cart: fd.cart || [],
+      plan: fd.plan || {}, shopExtra: fd.shopExtra || [], shopGot: fd.shopGot || [],
       _editedAt: fd._editedAt || 0, seen: frow.updated_at || '', dirty: false
     };
     saveFamCache();
@@ -1765,7 +1912,7 @@ function openShareCode(){
     <div style="height:11px"></div>
     ${rows}
     <div class="hint" style="margin-top:10px">
-      分享出去的只是一串家庭码；对方拿到的是<b>菜谱副本</b>，搬完两边各改各的、互不打扰，库存和今日点菜一概不带过去。
+      分享出去的只是一串家庭码；对方拿到的是<b>菜谱副本</b>，搬完两边各改各的、互不打扰，库存、计划和采购一概不带过去。
     </div>
   `, [{ label:'复制选中的家庭码', onClick:()=>copyShareCode() }]);
 }
@@ -1806,7 +1953,7 @@ function openImportMenu(){
         <button class="opt${importMode === 'merge' ? ' on' : ''}" data-im="merge" onclick="pickImportMode(this,'merge')">合并<br><span style="font-size:11px">同名菜保留我现在的</span></button>
         <button class="opt${importMode === 'replace' ? ' on' : ''}" data-im="replace" onclick="pickImportMode(this,'replace')">覆盖<br><span style="font-size:11px">用对方的替换我的菜单</span></button>
       </div>
-      <div class="hint">两种都只动菜单，库存和今日点菜老实待在原地；搬完两边各过各的日子。</div>
+      <div class="hint">两种都只动菜单，库存、计划和采购老实待在原地；搬完两边各过各的日子。</div>
     </div>
   `, [{ label:'读取并添加', onClick:()=>doImportMenu() }]);
 }
@@ -1835,7 +1982,7 @@ async function doImportMenu(){
   const mine = DB.dishes || [];
   let next = [], added = 0, skipped = 0;
   if(importMode === 'replace'){
-    if(mine.length && !confirm('用「' + code + '」的 ' + src.length + ' 道菜替换当前菜单的 ' + mine.length + ' 道菜？\n库存和今日点菜不受影响。')) return;
+    if(mine.length && !confirm('用「' + code + '」的 ' + src.length + ' 道菜替换当前菜单的 ' + mine.length + ' 道菜？\n库存、计划和采购不受影响。')) return;
     next = JSON.parse(JSON.stringify(src));
     added = next.length;
   }else{
@@ -1902,7 +2049,10 @@ const state = {
   sideOpen:'',          // 库存侧栏当前展开的一级分类（默认全部收起）
   menuCat:'全部',
   menuSearch:'',        // 菜单搜索词：和当前分类叠加（分类内搜索）
-  recMode:'stock',
+  recMode:'stock',      // 推荐口径：stock=优先消耗库存 / random=随机
+  planDay:'',           // 计划页当前看的是哪一天（YYYY-MM-DD）
+  planMealAdd:'',       // 上次加菜选的餐次，下次默认沿用
+  pick:{ on:false, dayKey:'', meal:'', ids:[] },   // 挑菜模式：从计划某餐进菜单攒菜
   selMode:false,        // 库存批量删除模式
   sel:new Set()         // 已勾选的条目 id
 };
@@ -2449,7 +2599,7 @@ function deleteSelected(){
   DB.cart = DB.cart.filter(c=> !(String(c).indexOf('p:')===0 && state.sel.has(String(c).slice(2))));
   state.sel.clear();
   state.selMode = false;
-  save(); renderStock(); renderMenu(); renderCart();
+  save(); renderStock(); renderMenu(); renderPlanShop();
   toast(`已删除 ${ids.length} 项`);
 }
 
@@ -2544,17 +2694,21 @@ function renderMenu(){
     return;
   }
 
+  const picking = isPicking();
   $('#menuGrid').innerHTML = list.map(x=>{
+    const pickedNow = picking && state.pick.ids.indexOf(String(x.id)) >= 0;
+    const plus = picking ? `<span class="pick-plus${pickedNow?' on':''}">${pickedNow?'✓':'＋'}</span>` : '';
     if(x.kind === 'premade'){
       const it = x.it;
       const okNow = premadeOK(it);
-      const inCart = DB.cart.includes('p:'+it.id);
+      const inCart = !picking && hasPlanFor('p:'+it.id);
       const dl = daysLeft(it.expire);
       const sub = !okNow
         ? `<div class="lack">${dl!=null&&dl<0?'已过期':'库存 0'+esc(it.unit)+'（补货）'}</div>`
         : `<div style="margin-top:7px;font-size:11px;color:var(--green)">剩 ${it.qty}${esc(it.unit)} · 加热即上桌</div>`;
-      return `<div class="dish${okNow?'':' greyed'}" onclick="openPremadeDetail('${it.id}')">
-        <div class="pic">🍱<span class="premade-mark">预制</span>${inCart?'<span class="picked-mark">已点</span>':''}</div>
+      const onclk = picking ? `togglePick('p:${it.id}')` : `openPremadeDetail('${it.id}')`;
+      return `<div class="dish${okNow?'':' greyed'}${pickedNow?' picked':''}" onclick="${onclk}">
+        <div class="pic">🍱<span class="premade-mark">预制</span>${inCart?'<span class="picked-mark">已点</span>':''}</div>${plus}
         <div class="info">
           <div class="dname">${esc(it.name)}</div>
           <div class="dmeta"><span class="cat-dot">${esc(it.sub||'待分类')} · ${esc(it.storage||'')}</span></div>
@@ -2565,7 +2719,7 @@ function renderMenu(){
     const d = x.d;
     const st = dishStatus(d);
     const r = st.r;
-    const inCart = DB.cart.includes(d.id);
+    const inCart = !picking && hasPlanFor(d.id);
     const pic = phCell(d, d.emoji || '🍲', {thumb:true, alt:d.name});
     const lackTxt = r.missing.map(m=>{
       const note = (m.reason==='不够' || m.reason==='已过期' || m.reason==='已用完') ? '(' + m.reason + ')' : '';
@@ -2593,8 +2747,9 @@ function renderMenu(){
       : [];
     const ingTip = hitIngs.length
       ? `<div class="hitline">匹配食材：${hitIngs.map(esc).join('、')}</div>` : '';
-    return `<div class="dish${st.ok?'':' greyed'}" onclick="openDishDetail('${d.id}')">
-      <div class="pic ph">${pic}${premade}${inCart?'<span class="picked-mark">已点</span>':''}</div>
+    const onclk2 = picking ? `togglePick('${d.id}')` : `openDishDetail('${d.id}')`;
+    return `<div class="dish${st.ok?'':' greyed'}${pickedNow?' picked':''}" onclick="${onclk2}">
+      <div class="pic ph">${pic}${premade}${inCart?'<span class="picked-mark">已点</span>':''}</div>${plus}
       <div class="info">
         <div class="dname">${esc(d.name)}</div>
         <div class="dmeta">
@@ -2609,123 +2764,862 @@ function renderMenu(){
 }
 function setMenuCat(c){ state.menuCat = c; renderMenu(); }
 
-/* ---------- 渲染：今日点菜 ---------- */
-function cartRows(){
-  return DB.cart.map(id=>{
-    if(String(id).indexOf('p:') === 0){
-      const it = DB.items.find(x=>'p:'+x.id===id);
-      return it ? {kind:'premade', id, it} : null;
-    }
-    const d = DB.dishes.find(x=>x.id===id);
-    return d ? {kind:'dish', id, d} : null;
-  }).filter(Boolean);
+/* ---------- 计划：常量与小工具 ---------- */
+const PLAN_MEALS = [['breakfast','早餐','🌅'],['lunch','午餐','☀️'],['dinner','晚餐','🌙']];
+const PLAN_DAYS = 7;                               // 计划能排今天起 7 天
+const PORTION_OPTS = [0.5, 1, 1.5, 2, 3];          // 份量档
+const MEAL_META = {}; PLAN_MEALS.forEach(([k,n,i])=>{ MEAL_META[k] = {name:n, icon:i}; });
+
+function dateKeyOf(d){ return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); }
+function todayKey(){ return dateKeyOf(todayDate()); }
+function planDayList(){
+  const out = [], t = todayDate(), wk = ['周日','周一','周二','周三','周四','周五','周六'];
+  for(let i=0; i<PLAN_DAYS; i++){
+    const d = new Date(t.getFullYear(), t.getMonth(), t.getDate()+i);
+    out.push({ key: dateKeyOf(d), date: d, i,
+      label: i === 0 ? '今天' : (i === 1 ? '明天' : wk[d.getDay()]),
+      md: (d.getMonth()+1) + '/' + d.getDate() });
+  }
+  return out;
+}
+function emptyDay(){ return { breakfast:[], lunch:[], dinner:[] }; }
+function planDayOf(key){
+  const src = (DB && DB.plan && DB.plan[key]) || null;
+  const out = emptyDay();
+  PLAN_MEALS.forEach(([m])=>{ out[m] = (src && Array.isArray(src[m])) ? src[m] : []; });
+  return out;
+}
+function planCount(key){
+  const d = planDayOf(key);
+  return d.breakfast.length + d.lunch.length + d.dinner.length;
+}
+function dayLabelOf(key){
+  const d = planDayList().find(x=>x.key === key);
+  return d ? (d.label + ' ' + d.md) : key;
+}
+function mealNameOf(m){ return (MEAL_META[m] && MEAL_META[m].name) || m; }
+function mealIconOf(m){ return (MEAL_META[m] && MEAL_META[m].icon) || '🍽'; }
+function normPortion(p){
+  let n = Number(p);
+  if(!isFinite(n) || n <= 0) n = 1;
+  return Math.min(5, Math.round(n * 4) / 4);          // 0.25 步进，最多 5 份
+}
+function portionTxt(p){ const n = normPortion(p); return '×' + (Number.isInteger(n) ? String(n) : String(n)); }
+function defaultMeal(){
+  const h = new Date().getHours();
+  return h < 10 ? 'breakfast' : (h < 15 ? 'lunch' : 'dinner');
 }
 
-function renderCart(){
-  const rows = cartRows();
-  const dishes = rows.filter(r=>r.kind==='dish').map(r=>r.d);
-  const dot = $('#cartDot');
-  if(rows.length){ dot.style.display='block'; dot.textContent = rows.length; }
-  else dot.style.display='none';
-
-  if(!rows.length){
-    $('#cartBody').innerHTML = emptyCartHTML();
-    renderRec();
-    return;
+/* 计划条目 → 可渲染信息（菜或库存里的预制菜） */
+function planEntryInfo(e){
+  if(!e || !e.id) return null;
+  const id = String(e.id);
+  const portion = normPortion(e.portion);
+  if(id.indexOf('p:') === 0){
+    const it = DB.items.find(x=>'p:' + x.id === id);
+    return it ? { kind:'premade', id: id, it: it, portion: portion, name: it.name } : null;
   }
+  const d = DB.dishes.find(x=>x.id === id);
+  return d ? { kind:'dish', id: id, d: d, portion: portion, name: d.name } : null;
+}
 
-  const totalTime = dishes.reduce((s,d)=>s+(d.time||0),0);
-  const allMissing = {};
-  dishes.forEach(d=>{
-    const st = dishStatus(d);
-    if(st.ok) return;                       // 能用预制菜顶上的，不算缺料
-    st.r.missing.forEach(m=>{
-      if(!allMissing[m.name]) allMissing[m.name] = {need:m.need, reason:m.reason};
+/* 把若干天内的计划摊平（采购清单、角标都用它） */
+function planRangeEntries(days){
+  const out = [];
+  planDayList().slice(0, days || PLAN_DAYS).forEach(day=>{
+    PLAN_MEALS.forEach(([m])=>{
+      (planDayOf(day.key)[m] || []).forEach(e=>{
+        const info = planEntryInfo(e);
+        if(info) out.push(Object.assign({}, info, { dayKey: day.key, dayLabel: day.label, meal: m }));
+      });
     });
   });
-  const missKeys = Object.keys(allMissing);
-  const premN = rows.length - dishes.length;
+  return out;
+}
+function hasPlanFor(id){
+  return planRangeEntries(PLAN_DAYS).some(x=>String(x.id) === String(id));
+}
 
-  let html = `<div class="section-title">今天吃这些<span class="line"></span>${rows.length} 道</div>`;
-  html += rows.map(r=>{
-    if(r.kind === 'premade'){
-      const it = r.it;
-      const okNow = premadeOK(it);
-      return `<div class="cart-row">
-        <div class="thumb">🍱</div>
-        <div class="cbody">
-          <div class="cname">${esc(it.name)} <span class="tag premade">预制</span></div>
-          <div class="cmeta">${esc(it.sub||'待分类')} · 剩 ${it.qty}${esc(it.unit)} · 加热即上桌</div>
-          ${okNow?'':`<div class="lack2">${daysLeft(it.expire)<0?'已过期':'库存没了'}</div>`}
-        </div>
-        <button class="x-btn" onclick="removeFromCart('${r.id}')">✕</button>
-      </div>`;
+/* 写入：某天某餐加一道（同一道菜重复加就改份量） */
+function putPlanEntry(dayKey, meal, id, portion){
+  if(!DB.plan) DB.plan = {};
+  if(!DB.plan[dayKey]) DB.plan[dayKey] = emptyDay();
+  const day = DB.plan[dayKey];
+  if(!Array.isArray(day[meal])) day[meal] = [];
+  const arr = day[meal];
+  const p = normPortion(portion);
+  const hit = arr.find(e=>String(e.id) === String(id));
+  if(hit) hit.portion = p;
+  else arr.push({ id: String(id), portion: p });
+}
+function setPlanMeal(dayKey, meal, arr){
+  if(!DB.plan) DB.plan = {};
+  if(!DB.plan[dayKey]) DB.plan[dayKey] = emptyDay();
+  DB.plan[dayKey][meal] = Array.isArray(arr) ? arr : [];
+  if(!planCount(dayKey)) delete DB.plan[dayKey];      // 空的一天不存
+}
+function removePlanEntry(dayKey, meal, id){
+  const rows = (planDayOf(dayKey)[meal] || []).filter(e=>String(e.id) !== String(id));
+  setPlanMeal(dayKey, meal, rows);
+  save(); renderPlan(); renderShop(); updateShopDot();
+  toast('已从计划里拿掉');
+}
+function setPlanDay(key){ state.planDay = key; renderPlan(); }
+function clearPlanDay(dayKey){
+  if(!planCount(dayKey)){ toast('这天本来就是空的'); return; }
+  if(!confirm('清空 ' + dayLabelOf(dayKey) + ' 的三餐安排？')) return;
+  delete DB.plan[dayKey];
+  save(); renderPlan(); renderShop(); updateShopDot();
+  toast('这天清空了');
+}
+
+/* ---------- 渲染：一周计划 ---------- */
+function planRowHTML(dayKey, meal, e){
+  const info = planEntryInfo(e);
+  const xBtn = `<button class="x-btn" onclick="removePlanEntry('${dayKey}','${meal}','${esc(String(e.id))}')">✕</button>`;
+  if(!info){
+    return `<div class="plan-row"><div class="cbody">
+        <div class="cname">这道菜已经找不到了</div>
+        <div class="cmeta">可能被删了，右边移掉就行</div>
+      </div>${xBtn}</div>`;
+  }
+  const pic = info.kind === 'premade'
+    ? `<div class="thumb">🍱</div>`
+    : `<div class="thumb ph">${phCell(info.d, info.d.emoji || '🍲', {thumb:true})}</div>`;
+  let meta = '', lack = '';
+  if(info.kind === 'premade'){
+    meta = esc(info.it.sub || '未分类') + ' · 剩 ' + info.it.qty + esc(info.it.unit || '');
+    if(!premadeOK(info.it)){
+      const dl = daysLeft(info.it.expire);
+      lack = `<div class="lack2">${dl != null && dl < 0 ? '这份已经过期了' : '库存里没有了'}</div>`;
     }
-    const d = r.d;
-    const st = dishStatus(d);
-    const pic = phCell(d, d.emoji || '🍲', {thumb:true});
-    const drinkNote = st.ok && st.byDrink
-      ? `<div class="cmeta" style="color:var(--green)">库存有 ${esc(st.dr.name)} ${st.dr.qty}${esc(st.dr.unit)} · 直接上</div>`
-      : '';
-    const pmNote = st.ok && st.byPremade
-      ? `<div class="cmeta" style="color:var(--green)">${st.pm && premadeOK(st.pm)
-          ? '用库存预制菜 ' + st.pm.qty + esc(st.pm.unit) + ' · 热一下就能上桌'
-          : '已标为预制 · 热一下就能上桌'}</div>`
-      : '';
-    return `<div class="cart-row">
-      <div class="thumb ph">${pic}</div>
-      <div class="cbody">
-        <div class="cname">${esc(d.name)}${isPremade(d)?' <span class="tag premade">预制</span>':''}</div>
-        <div class="cmeta">${esc(d.cat)} · ${d.time}分钟 · <span style="color:#E9A93B">${'★'.repeat(d.rating)}</span></div>
-        ${drinkNote}
-        ${pmNote}
-        ${st.ok?'':`<div class="lack2">缺 ${st.r.missing.map(m=>esc(m.name)).join('、')}</div>`}
+  }else{
+    const st = dishStatus(info.d);
+    meta = esc(info.d.cat) + ' · ' + (info.d.time || 0) + ' 分钟';
+    if(!st.ok) lack = `<div class="lack2">缺 ${st.r.missing.map(x=>esc(x.name)).join('、')}</div>`;
+    else if(st.byPremade) lack = `<div class="cmeta" style="color:var(--green)">用库存预制菜顶上</div>`;
+  }
+  return `<div class="plan-row">${pic}
+    <div class="cbody">
+      <div class="cname">${esc(info.name)}
+        <button class="pchip" onclick="openPortionEdit('${dayKey}','${meal}','${esc(String(e.id))}')">${portionTxt(info.portion)}</button>
       </div>
-      <button class="x-btn" onclick="removeFromCart('${d.id}')">✕</button>
+      <div class="cmeta">${meta}</div>${lack}
+    </div>${xBtn}</div>`;
+}
+
+function renderPlan(){
+  const box = $('#planBody');
+  if(!box) return;
+  const days = planDayList();
+  const keys = days.map(d=>d.key);
+  if(keys.indexOf(state.planDay) < 0) state.planDay = keys[0];
+  const cur = state.planDay;
+  const dd = planDayOf(cur);
+  const weekTotal = PLAN_MEALS.reduce((s,[m])=>s + (dd[m] || []).length, 0);
+
+  let html = `<div class="plan-days">${days.map(d=>{
+    const n = planCount(d.key);
+    return `<button class="pday${d.key === cur ? ' on' : ''}" onclick="setPlanDay('${d.key}')">
+      <b>${esc(d.label)}</b><span>${esc(d.md)}</span>${n ? `<i class="pdnum">${n}</i>` : ''}</button>`;
+  }).join('')}</div>`;
+
+  html += `<div class="btn-line" style="margin:11px 0 0">
+      <button class="btn small ghost" onclick="autoPlanWeek()">✨ 帮我排一周</button>
+      <button class="btn small ghost" onclick="clearPlanDay('${cur}')">🧹 清空这天</button>
+    </div>
+    <div class="rec-mode" style="margin:9px 0 8px">
+      <button class="${state.recMode === 'stock' ? 'on' : ''}" onclick="setRecMode('stock')">优先消耗库存</button>
+      <button class="${state.recMode === 'random' ? 'on' : ''}" onclick="setRecMode('random')">随机</button>
+    </div>
+    <div class="hint" style="margin:0 2px 11px;font-size:12px">计划能排今天起 ${PLAN_DAYS} 天 · 每餐可选份量 · 缺的食材会自动进「采购」页</div>`;
+
+  if(!weekTotal){
+    html += `<div class="hint" style="margin:0 2px 11px;font-size:12px;color:var(--ink)">这天还空着。可以一餐一餐加，也可以点「✨ 帮我排一周」先让系统铺一遍，再手动改。</div>`;
+  }
+
+  html += PLAN_MEALS.map(([m, nm, ic])=>{
+    const rows = dd[m] || [];
+    const body = rows.length
+      ? rows.map(e=>planRowHTML(cur, m, e)).join('')
+      : `<div class="meal-empty">这一餐还没安排 · 点下面「＋ 加菜」挑一道，或者「推荐这餐」直接填</div>`;
+    return `<div class="meal-card">
+      <div class="meal-head"><span class="mi">${ic}</span><b>${nm}</b><span class="sp"></span><span class="cnt">${rows.length ? rows.length + ' 道' : '空'}</span></div>
+      ${body}
+      <div class="btn-line" style="margin-top:10px">
+        <button class="btn small ghost" onclick="startPick('${cur}','${m}')">＋ 加菜</button>
+        <button class="btn small ghost" onclick="fillMealRec('${cur}','${m}')">🍳 推荐这餐</button>
+      </div>
     </div>`;
   }).join('');
 
-  html += `<div class="summary">
-    <div class="row"><span>菜品数</span><b>${rows.length} 道${premN?`（含 ${premN} 道预制）`:''}</b></div>
-    <div class="row"><span>预计耗时（依次做）</span><b>约 ${totalTime} 分钟</b></div>
-    <div class="row"><span>需要补的食材</span><b>${missKeys.length} 样</b></div>
-    ${missKeys.length?`<div class="lacklist">缺料汇总：${missKeys.map(k=>esc(k)+(allMissing[k].reason&&allMissing[k].reason!=='没有'?'（'+allMissing[k].reason+'）':'')).join('、')}</div>`:''}
-  </div>`;
-
-  html += `<div class="btn-line" style="margin-top:12px">
-      <button class="btn ghost" onclick="copyMissing()">📋 复制补货清单</button>
-      <button class="btn danger" onclick="clearCart()">清空</button>
-    </div>`;
-
-  $('#cartBody').innerHTML = html;
+  box.innerHTML = html;
 }
 
-function emptyCartHTML(){
-  return `<div class="empty" style="padding:26px 20px 8px">
-    <div class="big">🛒</div>
-    <p style="color:var(--ink);font-weight:600">今天还没点菜，胃已经开始催了</p>
-    <p style="font-size:12px">去菜单挑一道，或者往下看，让系统帮你抓个阄</p>
-  </div>`;
-}
+function setRecMode(m){ state.recMode = m; renderPlan(); }
 
-let recCache = [];
-function renderRec(){
-  const box = $('#cartBody');
-  const head = `
-    <div class="rec-head"><h3>🍳 推荐几道</h3><span class="sp"></span>
-      <button class="chip" onclick="rollRec()">换一批 ↻</button>
+/* ---------- 计划：加菜弹层（哪天 / 哪餐 / 份量） ---------- */
+function openPlanAdd(id, dayKey, meal){
+  const days = planDayList();
+  let dk = days.some(d=>d.key === dayKey) ? dayKey
+         : (days.some(d=>d.key === state.planDay) ? state.planDay : days[0].key);
+  let ml = MEAL_META[meal] ? meal : (MEAL_META[state.planMealAdd] ? state.planMealAdd : defaultMeal());
+  let part = 1;
+  let name = '';
+  if(String(id).indexOf('p:') === 0){
+    const it = DB.items.find(x=>'p:' + x.id === id); if(it) name = it.name;
+  }else{
+    const d = DB.dishes.find(x=>x.id === id); if(d) name = d.name;
+  }
+  const body = `
+    ${name ? `<div class="hint" style="margin:0 0 10px;font-size:12.5px;color:var(--ink);font-weight:600">${esc(name)}</div>` : ''}
+    <div class="field"><label>加进哪天</label>
+      <div class="unit-chips" id="paDays">${days.map(d=>
+        `<button type="button" class="uchip${d.key === dk ? ' on' : ''}" data-k="${d.key}">${esc(d.label)} ${esc(d.md)}</button>`).join('')}</div>
     </div>
-    <div class="hint" style="margin:-4px 2px 9px">必配：1 道荤菜 + 1 道素菜/凉菜/汤羹（水果和饮料属于气氛组，不算正餐）。优先消耗库存时：先上现成的预制菜，没有再推临期食材能凑出来的菜</div>
-    <div class="rec-mode">
-      <button class="${state.recMode==='stock'?'on':''}" onclick="setRecMode('stock')">优先消耗库存</button>
-      <button class="${state.recMode==='random'?'on':''}" onclick="setRecMode('random')">随机</button>
+    <div class="field"><label>哪一餐</label>
+      <div class="unit-chips" id="paMeals">${PLAN_MEALS.map(([m,nm2,ic])=>
+        `<button type="button" class="uchip${m === ml ? ' on' : ''}" data-k="${m}">${ic} ${nm2}</button>`).join('')}</div>
+    </div>
+    <div class="field"><label>吃几份</label>
+      <div class="unit-chips" id="paPart">${PORTION_OPTS.map(p=>
+        `<button type="button" class="uchip${p === 1 ? ' on' : ''}" data-k="${p}">${portionTxt(p)}</button>`).join('')}</div>
+      <div class="hint">1 份＝菜谱上写的量。半份写 0.5，两个人吃一盘就 1 份；份量会同时放大食材用量和采购量。</div>
     </div>`;
-  const cards = `<div class="grid" id="recGrid"></div>`;
-  box.innerHTML += head + cards;
-  rollRec(true);
+  openSheet('加进计划', body, [{ label:'加入计划', onClick:()=>{
+      putPlanEntry(dk, ml, id, part);
+      state.planDay = dk; state.planMealAdd = ml;     // 加完顺手把计划页切到那一天
+      save(); renderPlan(); renderShop(); updateShopDot(); closeSheet();
+      toast('已加入 ' + dayLabelOf(dk) + ' · ' + mealNameOf(ml) + ' ' + portionTxt(part));
+    }}], {
+    onMount:(mask)=>{
+      const pickIn = (sel, cb)=>{
+        const cont = mask.querySelector(sel);
+        if(!cont) return;
+        cont.addEventListener('click', ev=>{
+          const b = ev.target.closest ? ev.target.closest('.uchip') : null;
+          if(!b) return;
+          Array.from(cont.querySelectorAll('.uchip')).forEach(x=>x.classList.toggle('on', x === b));
+          cb(b.getAttribute('data-k'));
+        });
+      };
+      pickIn('#paDays', k=>{ dk = k; });
+      pickIn('#paMeals', k=>{ ml = k; });
+      pickIn('#paPart', k=>{ part = Number(k) || 1; });
+    }
+  });
 }
 
-function setRecMode(m){ state.recMode = m; renderCart(); }
+/* 改份量 / 移出 */
+function openPortionEdit(dayKey, meal, id){
+  const cur = (planDayOf(dayKey)[meal] || []).find(e=>String(e.id) === String(id));
+  if(!cur) return;
+  const info = planEntryInfo(cur);
+  const p0 = normPortion(cur.portion);
+  let pick = p0;
+  const mask = openSheet('份量 · ' + (info ? info.name : '这道菜'), `
+    <div class="field"><label>吃几份</label>
+      <div class="unit-chips" id="pePart">${PORTION_OPTS.map(p=>
+        `<button type="button" class="uchip${p === p0 ? ' on' : ''}" data-k="${p}">${portionTxt(p)}</button>`).join('')}</div>
+      <div class="hint">改完保存，食材用量和采购清单会跟着重算。</div>
+    </div>
+  `, [
+    { label:'移出计划', cls:'danger', onClick:()=>{ closeSheet(); removePlanEntry(dayKey, meal, id); }},
+    { label:'保存', onClick:()=>{
+      setPlanMeal(dayKey, meal, (planDayOf(dayKey)[meal] || []).map(e=>
+        String(e.id) === String(id) ? { id: String(e.id), portion: pick } : e));
+      save(); renderPlan(); renderShop(); updateShopDot(); closeSheet();
+      toast('份量改成 ' + portionTxt(pick));
+    }}
+  ]);
+  const cont = mask.querySelector('#pePart');
+  if(cont) cont.addEventListener('click', ev=>{
+    const b = ev.target.closest ? ev.target.closest('.uchip') : null;
+    if(!b) return;
+    Array.from(cont.querySelectorAll('.uchip')).forEach(x=>x.classList.toggle('on', x === b));
+    pick = Number(b.getAttribute('data-k')) || 1;
+  });
+}
+
+/* ---------- 挑菜模式：从某餐进菜单攒菜，确认后才写进计划 ---------- */
+function isPicking(){ return !!(state.pick && state.pick.on); }
+function pickedHas(id){ return isPicking() && state.pick.ids.indexOf(String(id)) >= 0; }
+function startPick(dayKey, meal){
+  const dk = dayKey || state.planDay || todayKey();
+  const ml = MEAL_META[meal] ? meal : defaultMeal();
+  state.pick = { on:true, dayKey:dk, meal:ml, ids:[] };
+  // 早餐先看主食，午餐/晚餐先看荤菜；分类侧栏还能自己换
+  state.menuCat = (ml === 'breakfast') ? '主食' : '荤菜';
+  state.menuSearch = '';
+  const inp = $('#menuSearch'); if(inp) inp.value = '';
+  renderPickBar();
+  switchTab('menu');
+}
+function togglePick(id){
+  if(!isPicking()) return;
+  const key = String(id);
+  const i = state.pick.ids.indexOf(key);
+  if(i >= 0) state.pick.ids.splice(i, 1);
+  else state.pick.ids.push(key);
+  renderMenu(); renderPickBar();
+}
+function cancelPick(){
+  if(!isPicking()) return;
+  const dk = state.pick.dayKey;
+  state.pick = { on:false, dayKey:'', meal:'', ids:[] };
+  renderPickBar();
+  state.planDay = dk;
+  switchTab('plan');
+  toast('什么都没加，回到计划');
+}
+function confirmPick(){
+  if(!isPicking()) return;
+  const dk = state.pick.dayKey, ml = state.pick.meal, ids = state.pick.ids.slice();
+  if(!ids.length){ toast('还没挑菜，点卡片右下角的 ＋'); return; }
+  ids.forEach(id=>putPlanEntry(dk, ml, id, 1));
+  state.pick = { on:false, dayKey:'', meal:'', ids:[] };
+  state.planDay = dk; state.planMealAdd = ml;
+  renderPickBar();
+  save();
+  switchTab('plan'); renderPlan(); renderShop(); updateShopDot();
+  toast('已加入 ' + dayLabelOf(dk) + ' · ' + mealNameOf(ml) + ' ' + ids.length + ' 道');
+}
+function renderPickBar(){
+  const bar = $('#pickBar');
+  if(!bar) return;
+  const on = isPicking();
+  bar.style.display = on ? 'flex' : 'none';
+  document.body.classList.toggle('picking', on);
+  if(!on) return;
+  const c = $('#pickCount'), tg = $('#pickTarget');
+  if(c) c.textContent = state.pick.ids.length;
+  if(tg) tg.textContent = dayLabelOf(state.pick.dayKey) + ' · ' + mealNameOf(state.pick.meal);
+}
+
+/* ---------- 计划页的「＋ 加菜」：直接进菜单挑 ---------- */
+
+/* ---------- 推荐：按餐次配一套（复用推荐池与评分） ---------- */
+function pickForMealType(meal, exclude){
+  const pool = recPool().filter(x=>!exclude || !exclude[x.id]);
+  if(!pool.length) return [];
+  const order = arr=>{
+    if(state.recMode === 'random'){ const a = arr.slice(); shuffle(a); return a; }
+    return arr.slice().sort((a,b)=>recScore(b) - recScore(a));
+  };
+  const byCat = c => order(pool.filter(x=>x.cat === c));
+  const out = [], used = {};
+  const takeFrom = arrs=>{
+    for(const arr of arrs){
+      const hit = (arr || []).find(x=>x && !used[x.id]);
+      if(hit){ used[hit.id] = 1; out.push(hit); return hit; }
+    }
+    return null;
+  };
+  if(meal === 'breakfast'){
+    takeFrom([byCat('主食'), byCat('小吃'), byCat('水果'), byCat('饮料'), order(pool)]);
+    takeFrom([byCat('小吃'), byCat('水果'), byCat('饮料'), byCat('主食'), order(pool)]);
+  }else{
+    takeFrom([byCat('荤菜'), order(pool)]);
+    takeFrom([order(pool.filter(x=>REC_SIDE.indexOf(x.cat) >= 0)), order(pool)]);
+  }
+  return out.slice(0, 3);
+}
+/* ---------- 推荐：先挑条件、看到候选、确认后才进计划 ---------- */
+const REC_PREFS = [['any','不限'],['fast','快手 ≤15分'],['meat','荤一点'],['veg','素一点'],['star','高分 ★4+']];
+function prefFilter(pool, pref){
+  if(pref === 'fast') return pool.filter(x=>(x.time || 0) <= 15);
+  if(pref === 'meat') return pool.filter(x=>x.cat === '荤菜');
+  if(pref === 'veg')  return pool.filter(x=>REC_SIDE.indexOf(x.cat) >= 0);
+  if(pref === 'star') return pool.filter(x=>(x.rating || 0) >= 4);
+  return pool;
+}
+/* 全天菜品池：recPool 本身排除了水果/饮料，早餐要它们，这里补回来 */
+function recPoolAll(){
+  const base = recPool();
+  const has = {};
+  base.forEach(x=>{ has[x.id] = 1; });
+  DB.dishes.forEach(d=>{
+    if(!d || has[d.id] || REC_EXCLUDE.indexOf(d.cat) < 0) return;
+    const st = dishStatus(d);
+    base.push({ id:d.id, name:d.name, cat:d.cat, time:d.time || 10, rating:d.rating || 3,
+      emoji:d.emoji || '🍲', img:d.img || '', premade:st.premade,
+      ings:st.r.lines.map(x=>x.ing), ok:st.ok, missing:st.r.missing,
+      byPremade:st.byPremade, byDrink:st.byDrink, pm:st.pm,
+      recipe:st.r.recipe, recipeCount:st.r.recipeCount });
+  });
+  return base;
+}
+/* 按餐次配一套候选：早餐主食+小吃/水果/饮料；正餐荤+素/凉/汤 */
+function recCandidateSet(meal, count, pref, exclude, rot){
+  const all = recPoolAll();
+  const filtered = prefFilter(all, pref);
+  const pool = filtered.length >= 2 ? filtered : all;      // 偏好太窄就退回全部，别给空
+  const order = arr=>{
+    if(state.recMode === 'random'){ const a = arr.slice(); shuffle(a); return a; }
+    const a = arr.slice().sort((a,b)=>recScore(b) - recScore(a));
+    const r = rot ? (rot % a.length) : 0;                  // 换一批 / 换一天：把排好的顺序转一下
+    return r ? a.slice(r).concat(a.slice(0, r)) : a;
+  };
+  const seqs = meal === 'breakfast'
+    ? [['主食'],['小吃','水果','饮料'],['主食','小吃'],['水果','饮料'],['小吃']]
+    : [['荤菜'],['素菜','凉菜','汤羹'],['荤菜','素菜','凉菜','汤羹'],['汤羹','凉菜','小吃'],['素菜','荤菜']];
+  const out = [], used = {};
+  for(let i=0; i<count; i++){
+    const grp = seqs[Math.min(i, seqs.length - 1)];
+    let hit = null;
+    for(const c of grp){
+      hit = order(pool.filter(x=>x.cat === c && !used[x.id] && !(exclude && exclude[x.id])))[0];
+      if(hit) break;
+    }
+    if(!hit) hit = order(pool.filter(x=>!used[x.id] && !(exclude && exclude[x.id])))[0];
+    if(!hit) break;
+    used[hit.id] = 1;
+    out.push(hit);
+  }
+  return out;
+}
+/* 弹层里的通用小芯片组 */
+function bindChips(mask, sel, cb){
+  const cont = mask.querySelector(sel);
+  if(!cont) return;
+  cont.addEventListener('click', ev=>{
+    const b = ev.target.closest ? ev.target.closest('.uchip') : null;
+    if(!b) return;
+    Array.from(cont.querySelectorAll('.uchip')).forEach(x=>x.classList.toggle('on', x === b));
+    cb(b.getAttribute('data-k'));
+  });
+}
+/* 推荐候选行的样式（复用计划行 + 勾选框） */
+function recRowHTML(x, on, attr){
+  const lack = x.ok
+    ? (x.byPremade ? '<div class="cmeta" style="color:var(--green)">用库存预制菜顶上</div>'
+      : (x.byDrink ? '<div class="cmeta" style="color:var(--green)">库存里有，直接上</div>' : ''))
+    : '<div class="lack2">缺 ' + x.missing.map(m=>esc(m.name)).join('、') + '</div>';
+  const pic = x.premade ? '<div class="thumb">🍱</div>'
+    : `<div class="thumb ph">${phCell(x, x.emoji || '🍲', {thumb:true})}</div>`;
+  return `<div class="plan-row">
+    <button class="shop-box${on ? ' on' : ''}" ${attr}="${esc(x.id)}">${on ? '✓' : ''}</button>
+    ${pic}
+    <div class="cbody">
+      <div class="cname">${esc(x.name)}</div>
+      <div class="cmeta">${esc(x.cat)} · ${x.time || 0} 分钟 · <span class="stars">${'★'.repeat(x.rating || 3)}</span></div>
+      ${lack}
+    </div>
+  </div>`;
+}
+
+/* 单个餐次的推荐：条件自选 → 看候选 → 勾选确认 → 才进计划 */
+function openRecSheet(dayKey, meal){
+  const days = planDayList();
+  let dk = days.some(d=>d.key === dayKey) ? dayKey : (days.some(d=>d.key === state.planDay) ? state.planDay : days[0].key);
+  let ml = MEAL_META[meal] ? meal : (MEAL_META[state.planMealAdd] ? state.planMealAdd : defaultMeal());
+  let n = ml === 'breakfast' ? 2 : 3;
+  let pref = 'any';
+  let mode = state.recMode;
+  let cands = [], picked = new Set(), rot = 0;
+
+  const body = `
+    <div class="field"><label>排到哪天</label>
+      <div class="unit-chips" id="rcDays">${days.map(d=>
+        `<button type="button" class="uchip${d.key === dk ? ' on' : ''}" data-k="${d.key}">${esc(d.label)} ${esc(d.md)}</button>`).join('')}</div>
+    </div>
+    <div class="field"><label>哪一餐</label>
+      <div class="unit-chips" id="rcMeals">${PLAN_MEALS.map(([m,nm,ic])=>
+        `<button type="button" class="uchip${m === ml ? ' on' : ''}" data-k="${m}">${ic} ${nm}</button>`).join('')}</div>
+    </div>
+    <div class="field"><label>生成几道</label>
+      <div class="unit-chips" id="rcNums">${[1,2,3,4].map(c=>
+        `<button type="button" class="uchip${c === n ? ' on' : ''}" data-k="${c}">${c} 道</button>`).join('')}</div>
+    </div>
+    <div class="field"><label>偏好</label>
+      <div class="unit-chips" id="rcPref">${REC_PREFS.map(([k,label])=>
+        `<button type="button" class="uchip${k === pref ? ' on' : ''}" data-k="${k}">${label}</button>`).join('')}</div>
+    </div>
+    <div class="field"><label>推荐依据</label>
+      <div class="unit-chips" id="rcMode">${[['stock','优先消耗库存'],['random','随机']].map(([k,label])=>
+        `<button type="button" class="uchip${k === mode ? ' on' : ''}" data-k="${k}">${label}</button>`).join('')}</div>
+    </div>
+    <div class="section-title" style="margin-top:4px"><span style="flex:none;white-space:nowrap">候选菜品</span><span class="line"></span>
+      <span id="rcCount" style="font-weight:400;color:var(--ink3);flex:none;white-space:nowrap"></span>
+      <button class="btn small ghost" id="rcRoll" style="flex:none;width:auto;padding:5px 10px;font-size:12px;white-space:nowrap">↻ 换一批</button>
+    </div>
+    <div class="hint" style="margin:0 2px 6px;font-size:12px">只是先给你挑，勾掉的不会进计划；确定没问题再点下面「加入计划」。</div>
+    <div id="rcList"></div>`;
+
+  const paint = (mask)=>{
+    const list = mask.querySelector('#rcList');
+    if(!list) return;
+    list.innerHTML = cands.length
+      ? cands.map(x=>recRowHTML(x, picked.has(x.id), 'data-rid')).join('')
+      : `<div class="empty" style="padding:16px"><div class="big">🤔</div><p>没找到合适的菜</p><p style="font-size:12px">换个偏好，或先去菜单添几道</p></div>`;
+    const cnt = mask.querySelector('#rcCount');
+    if(cnt) cnt.textContent = '已勾 ' + picked.size + '/' + cands.length;
+  };
+  const reroll = (mask, again)=>{
+    if(again) rot = Math.floor(Math.random() * 97) + 1;
+    cands = recCandidateSet(ml, n, pref, null, rot);
+    picked = new Set(cands.map(x=>x.id));
+    paint(mask);
+  };
+
+  const mask = openSheet('推荐到计划', body, [{ label:'加入计划', onClick:()=>{
+      if(!picked.size){ toast('先勾一道再加'); return; }
+      let k = 0;
+      cands.forEach(x=>{ if(picked.has(x.id)){ putPlanEntry(dk, ml, x.id, 1); k++; } });
+      state.planDay = dk; state.planMealAdd = ml;
+      save(); renderPlan(); renderShop(); updateShopDot(); closeSheet();
+      toast('已加入 ' + dayLabelOf(dk) + ' · ' + mealNameOf(ml) + ' ' + k + ' 道');
+    }}], {
+    onMount:(mask)=>{
+      bindChips(mask, '#rcDays', k=>{ dk = k; });
+      bindChips(mask, '#rcMeals', k=>{ ml = k; reroll(mask); });
+      bindChips(mask, '#rcNums', k=>{ n = Number(k) || 1; reroll(mask); });
+      bindChips(mask, '#rcPref', k=>{ pref = k; reroll(mask); });
+      bindChips(mask, '#rcMode', k=>{ mode = k; state.recMode = k; reroll(mask); });
+      const roll = mask.querySelector('#rcRoll');
+      if(roll) roll.addEventListener('click', ()=>{ reroll(mask, true); });
+      const list = mask.querySelector('#rcList');
+      if(list) list.addEventListener('click', ev=>{
+        const b = ev.target.closest ? ev.target.closest('[data-rid]') : null;
+        if(!b) return;
+        const id = b.getAttribute('data-rid');
+        if(picked.has(id)) picked.delete(id); else picked.add(id);
+        b.classList.toggle('on', picked.has(id));
+        b.textContent = picked.has(id) ? '✓' : '';
+        const cnt = mask.querySelector('#rcCount');
+        if(cnt) cnt.textContent = '已勾 ' + picked.size + '/' + cands.length;
+      });
+      reroll(mask);
+    }
+  });
+  return mask;
+}
+/* 老入口：餐卡上的「推荐这餐」走同一套确认流程 */
+function fillMealRec(dayKey, meal){ openRecSheet(dayKey, meal); }
+
+/* 一键铺一周：先给出整周方案，勾选确认后才写入 */
+function buildWeekProposal(rot0){
+  const out = [];
+  const days = planDayList();
+  days.forEach((day, di)=>{
+    PLAN_MEALS.forEach(([m], mi)=>{
+      if((planDayOf(day.key)[m] || []).length) return;      // 已经有安排的餐不动
+      // 按「第几天 + 第几餐」轮转，同一道菜允许隔天重复（主食本来就要换着来）
+      const rot = (rot0 || 0) + di * 5 + mi * 2;
+      const picks = recCandidateSet(m, m === 'breakfast' ? 2 : 3, 'any', null, rot);
+      if(!picks.length) return;
+      out.push({ dayKey: day.key, dayText: day.label + ' ' + day.md, meal: m, picks: picks });
+    });
+  });
+  return out;
+}
+function openWeekSheet(){
+  let prop = buildWeekProposal();
+  let on = new Set(prop.map((p,i)=>i));
+  if(!prop.length){ toast('这几天都排满了，没敢动'); return; }
+
+  const paint = (mask)=>{
+    const box = mask.querySelector('#wkList');
+    if(!box) return;
+    box.innerHTML = prop.length ? prop.map((p,i)=>{
+      const yes = on.has(i);
+      return `<div class="plan-row">
+        <button class="shop-box${yes ? ' on' : ''}" data-wi="${i}">${yes ? '✓' : ''}</button>
+        <div class="cbody">
+          <div class="cname">${esc(p.dayText)} · ${mealIconOf(p.meal)} ${esc(mealNameOf(p.meal))}
+            <span class="pchip">${p.picks.length} 道</span></div>
+          <div class="cmeta">${p.picks.map(x=>esc(x.name)).join('、')}</div>
+        </div>
+      </div>`;
+    }).join('') : `<div class="empty" style="padding:16px"><p>没有可排的菜</p></div>`;
+    const cnt = mask.querySelector('#wkCount');
+    if(cnt) cnt.textContent = '已勾 ' + on.size + '/' + prop.length;
+  };
+
+  openSheet('帮我排一周', `
+    <div class="hint" style="margin:0 2px 8px;font-size:12px">只补还空着的餐，已经有安排的不动。下面是草稿，勾掉哪一餐就不会写进去，点「加入计划」才真正落表。</div>
+    <div class="section-title" style="margin-top:2px"><span style="flex:none;white-space:nowrap">整周草稿</span><span class="line"></span>
+      <span id="wkCount" style="font-weight:400;color:var(--ink3);flex:none;white-space:nowrap"></span>
+      <button class="btn small ghost" id="wkRoll" style="flex:none;width:auto;padding:5px 10px;font-size:12px;white-space:nowrap">↻ 换一批</button>
+    </div>
+    <div id="wkList"></div>
+  `, [{ label:'加入计划', onClick:()=>{
+      if(!on.size){ toast('一餐都没勾，没东西可加'); return; }
+      let k = 0;
+      prop.forEach((p,i)=>{
+        if(!on.has(i)) return;
+        p.picks.forEach(x=>{ putPlanEntry(p.dayKey, p.meal, x.id, 1); k++; });
+      });
+      state.planDay = planDayList()[0].key;
+      save(); renderPlan(); renderShop(); updateShopDot(); closeSheet();
+      toast('排了 ' + k + ' 道，只写了你勾的那几餐，可以再手动改');
+    }}], {
+    onMount:(mask)=>{
+      paint(mask);
+      const box = mask.querySelector('#wkList');
+      if(box) box.addEventListener('click', ev=>{
+        const b = ev.target.closest ? ev.target.closest('[data-wi]') : null;
+        if(!b) return;
+        const i = Number(b.getAttribute('data-wi'));
+        if(on.has(i)) on.delete(i); else on.add(i);
+        b.classList.toggle('on', on.has(i));
+        b.textContent = on.has(i) ? '✓' : '';
+        const cnt = mask.querySelector('#wkCount');
+        if(cnt) cnt.textContent = '已勾 ' + on.size + '/' + prop.length;
+      });
+      const roll = mask.querySelector('#wkRoll');
+      if(roll) roll.addEventListener('click', ()=>{
+        prop = buildWeekProposal(Math.floor(Math.random() * 97) + 1);
+        on = new Set(prop.map((p,i)=>i)); paint(mask);
+      });
+    }
+  });
+}
+function autoPlanWeek(){ openWeekSheet(); }
+
+/* ---------- 采购清单：把计划里的需求减掉库存 ---------- */
+function shopGotSet(){
+  if(!Array.isArray(DB.shopGot)) DB.shopGot = [];
+  return DB.shopGot;
+}
+function shopExtraList(){
+  if(!Array.isArray(DB.shopExtra)) DB.shopExtra = [];
+  return DB.shopExtra;
+}
+/* 汇总 7 天内所有计划的食材需求（乘份量），和库存比，返回「不够」的那些行 */
+function shopNeeds(){
+  const map = new Map();
+  const add = (name, qty, unit, meta)=>{
+    const k = normName(name);
+    if(!k) return;
+    let r = map.get(k);
+    if(!r){ r = { key:k, name:String(name).trim(), unit:unit || '', qty:0, must:false, alt:false, opt:false, dishes:[] }; map.set(k, r); }
+    if(!r.unit && unit) r.unit = unit;
+    if(Number(qty) > 0) r.qty = round((r.qty || 0) + Number(qty));
+    if(meta.kind === 'must') r.must = true;
+    else if(meta.kind === 'alt') r.alt = true;
+    else r.opt = true;
+    if(meta.dish && r.dishes.indexOf(meta.dish) < 0) r.dishes.push(meta.dish);
+  };
+  planRangeEntries(PLAN_DAYS).forEach(en=>{
+    if(en.kind === 'premade'){
+      add(en.it.name, en.portion, en.it.unit || '人份', { kind:'must', dish: en.name });
+      return;
+    }
+    const r = checkDish(en.d);
+    (r.lines || []).forEach(line=>{
+      if(line.water) return;                       // 水只记配比
+      if(line.alt && line.groupOK) return;         // 择一里已经有能用的，不用买
+      const ing = line.ing || {};
+      const kind = line.need === 'opt' ? 'opt' : (line.alt ? 'alt' : 'must');
+      add(ing.name, (Number(ing.qty) || 0) * en.portion, ing.unit || '', { kind: kind, dish: en.name });
+    });
+  });
+  const rows = [];
+  map.forEach(r=>{
+    const st = ingStatus({ name: r.name, qty: r.qty, unit: r.unit });
+    if(st.ok) return;                              // 库存够的不列
+    const item = st.item || findStockItem(r.name);
+    r.ok = false;
+    r.reason = st.reason;
+    r.needTxt = r.qty > 0 ? (round(r.qty) + (r.unit || '')) : '适量';
+    r.haveTxt = item ? (item.qty + (item.unit || '')) : '没有';
+    r.cat = item ? item.cat : '食材';
+    r.sub = item ? (item.sub || '') : '';
+    r.kind = r.must ? 'must' : (r.alt ? 'alt' : 'opt');
+    rows.push(r);
+  });
+  return rows;
+}
+/* 按一级分类顺序 + 二级顺序分组，可选排在同组后面 */
+function shopGroups(){
+  const rows = shopNeeds();
+  const cats = catNames();
+  const g = new Map();
+  rows.forEach(r=>{
+    const c = cats.indexOf(r.cat) >= 0 ? r.cat : (cats.indexOf('食材') >= 0 ? '食材' : cats[0]);
+    if(!g.has(c)) g.set(c, []);
+    g.get(c).push(r);
+  });
+  const out = [];
+  cats.forEach(c=>{
+    const arr = g.get(c);
+    if(!arr || !arr.length) return;
+    const subs = subsOfCat(c);
+    arr.sort((a,b)=>{
+      const ia = subs.indexOf(a.sub), ib = subs.indexOf(b.sub);
+      const sa = ia < 0 ? 999 : ia, sb = ib < 0 ? 999 : ib;
+      if(sa !== sb) return sa - sb;
+      const oa = a.kind === 'opt' ? 1 : 0, ob = b.kind === 'opt' ? 1 : 0;
+      if(oa !== ob) return oa - ob;
+      return String(a.name).localeCompare(String(b.name), 'zh');
+    });
+    out.push({ cat: c, rows: arr });
+  });
+  return out;
+}
+function shopPendingCount(){
+  const got = shopGotSet();
+  const need = shopNeeds().filter(r=>got.indexOf(r.key) < 0).length;
+  const extra = shopExtraList().filter(x=>!x.done).length;
+  return need + extra;
+}
+function updateShopDot(){
+  const dot = $('#cartDot');
+  if(dot){
+    const n = shopPendingCount();
+    if(n){ dot.style.display = 'block'; dot.textContent = n > 99 ? '99+' : n; }
+    else dot.style.display = 'none';
+  }
+  const pd = $('#planDot');
+  if(pd){
+    const c = planCount(todayKey());          // 角标只报「今天」排了几道，跟其他天无关
+    if(c){ pd.style.display = 'block'; pd.textContent = c > 99 ? '99+' : c; }
+    else pd.style.display = 'none';
+  }
+}
+
+/* ---------- 渲染：采购清单 ---------- */
+function renderShop(){
+  const box = $('#shopBody');
+  if(!box) return;
+  const groups = shopGroups();
+  const got = shopGotSet();
+  const extra = shopExtraList();
+  const ents = planRangeEntries(PLAN_DAYS);
+  const planDishCount = ents.length;
+  const extraPending = extra.filter(x=>!x.done).length;
+  const total = groups.reduce((s,g)=>s + g.rows.filter(r=>got.indexOf(r.key) < 0).length, 0) + extraPending;
+
+  let html = '';
+  if(!planDishCount){
+    html += `<div class="empty" style="padding:22px 20px 8px"><div class="big">🛒</div>
+      <p style="color:var(--ink);font-weight:600">还没排计划，就没有要买的东西</p>
+      <p style="font-size:12px">先去「计划」把这几天排一排，缺的食材会自动列到这里</p></div>`;
+  }else{
+    html += `<div class="hint" style="margin:0 2px 8px;font-size:12px">按「计划」里 ${PLAN_DAYS} 天内 ${planDishCount} 道菜算的 · 缺多少补多少，库存够的不列</div>`;
+  }
+  html += `<div class="scope-line"><span>待买 <b>${total}</b> 样</span>${
+    groups.length ? `<span>已勾 ${groups.reduce((s,g)=>s + g.rows.filter(r=>got.indexOf(r.key) >= 0).length, 0)}</span>` : ''}</div>`;
+
+  groups.forEach(g=>{
+    html += `<div class="shop-grp">${CAT_ICON[g.cat] || '📦'} ${esc(g.cat)}<span class="n">${g.rows.length} 样</span></div>`;
+    html += g.rows.map(r=>{
+      const isGot = got.indexOf(r.key) >= 0;
+      const tag = r.kind === 'opt' ? '<span class="shop-tag">可选</span>'
+                : (r.kind === 'alt' ? '<span class="shop-tag alt">择一</span>' : '');
+      const why = (r.reason && r.reason !== '没有') ? '（' + esc(r.reason) + '）' : '';
+      const more = r.dishes.length > 3 ? ' 等 ' + r.dishes.length + ' 道' : '';
+      return `<div class="shop-row${r.kind === 'opt' ? ' opt' : ''}${isGot ? ' got' : ''}">
+        <button class="shop-box${isGot ? ' on' : ''}" onclick="toggleShopGot('${esc(r.key)}')">${isGot ? '✓' : ''}</button>
+        <div class="sb">
+          <div class="sn">${esc(r.name)} ${tag}</div>
+          <div class="sq">需补 ${esc(r.needTxt)} · 库存 ${esc(r.haveTxt)}${why}</div>
+          <div class="sd">用在：${esc(r.dishes.slice(0,3).join('、'))}${more}</div>
+        </div>
+      </div>`;
+    }).join('');
+  });
+
+  if(extra.length){
+    html += `<div class="shop-grp">🧾 其他<span class="n">${extra.length} 样</span></div>`;
+    html += extra.map(x=>`<div class="shop-row${x.done ? ' got' : ''}">
+      <button class="shop-box${x.done ? ' on' : ''}" onclick="toggleShopExtra('${esc(String(x.id))}')">${x.done ? '✓' : ''}</button>
+      <div class="sb">
+        <div class="sn">${esc(x.name)}</div>
+        <div class="sq">${x.qty ? esc(String(x.qty)) + esc(x.unit || '') : '不限数量'}${x.note ? ' · ' + esc(x.note) : ''}</div>
+      </div>
+      <button class="x-btn" onclick="removeShopExtra('${esc(String(x.id))}')">✕</button>
+    </div>`).join('');
+  }
+
+  if(groups.length || extra.length){
+    html += `<div class="btn-line" style="margin-top:12px">
+      <button class="btn small ghost" onclick="copyShopList()">📋 复制清单</button>
+      <button class="btn small ghost" onclick="clearShopGot()">🧹 清掉已买的勾</button>
+    </div>`;
+  }
+  if(!groups.length && !extra.length && planDishCount){
+    html += `<div class="empty" style="padding:16px 20px"><div class="big">✅</div><p>食材都齐了，不用买</p></div>`;
+  }
+  box.innerHTML = html;
+}
+
+function toggleShopGot(k){
+  const got = shopGotSet();
+  const i = got.indexOf(k);
+  if(i >= 0) got.splice(i, 1); else got.push(k);
+  save(); renderShop(); updateShopDot();
+}
+function clearShopGot(){ DB.shopGot = []; save(); renderShop(); updateShopDot(); toast('勾选都清了'); }
+function toggleShopExtra(id){
+  const x = shopExtraList().find(e=>String(e.id) === String(id));
+  if(!x) return;
+  x.done = !x.done;
+  save(); renderShop(); updateShopDot();
+}
+function removeShopExtra(id){
+  DB.shopExtra = shopExtraList().filter(e=>String(e.id) !== String(id));
+  save(); renderShop(); updateShopDot(); toast('删掉了');
+}
+/* 自己加的非食材项：卫生纸、一次性手套这种 */
+function openShopExtra(){
+  openSheet('添加要买的东西', `
+    <div class="field"><label>买什么</label><input id="sxName" type="text" placeholder="卫生纸 / 一次性手套 / 洗衣液"></div>
+    <div class="field"><label>数量（可空）</label>
+      <div class="twocol"><input id="sxQty" type="number" step="any" placeholder="2"><input id="sxUnit" type="text" placeholder="卷 / 包 / 双" autocomplete="off"></div>
+    </div>
+    <div class="field"><label>备注（可选）</label><input id="sxNote" type="text" placeholder="买厚一点的"></div>
+    <div class="hint">这类东西不进库存，勾掉就当买到了。</div>
+  `, [{ label:'加进清单', onClick:()=>{
+      const nEl = $('#sxName');
+      const name = (nEl && nEl.value || '').trim();
+      if(!name){ toast('先写买什么'); return; }
+      shopExtraList().push({
+        id: uid(), name: name,
+        qty: ($('#sxQty') && $('#sxQty').value || '').trim(),
+        unit: ($('#sxUnit') && $('#sxUnit').value || '').trim(),
+        note: ($('#sxNote') && $('#sxNote').value || '').trim(),
+        done: false
+      });
+      save(); closeSheet(); renderShop(); updateShopDot(); toast('加进去了');
+    }}]);
+}
+/* 复制成纯文本，方便发到家人群里 */
+function copyShopList(){
+  const groups = shopGroups();
+  const extra = shopExtraList().filter(x=>!x.done);
+  if(!groups.length && !extra.length){ toast('清单是空的，先不用买'); return; }
+  const lines = [];
+  groups.forEach(g=>{
+    lines.push('【' + g.cat + '】');
+    g.rows.forEach(r=>{
+      if(shopGotSet().indexOf(r.key) >= 0) return;
+      const tail = r.kind === 'opt' ? '（可选）' : (r.kind === 'alt' ? '（择一）' : '');
+      lines.push('· ' + r.name + ' ' + (r.qty > 0 ? r.needTxt : '适量') + tail);
+    });
+  });
+  if(extra.length){
+    lines.push('【其他】');
+    extra.forEach(x=> lines.push('· ' + x.name + (x.qty ? ' ' + x.qty + (x.unit || '') : '')));
+  }
+  const txt = lines.join('\n');
+  const done = ()=>toast('采购清单已复制');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt, done));
+  }else fallbackCopy(txt, done);
+}
+/* 数据一变就同时刷计划和采购两页（历史调用点沿用这个名字） */
+function renderPlanShop(){ renderPlan(); renderShop(); }
+
+function fallbackCopy(txt, done){
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); done(); }catch(e){ toast('复制失败，手动记一下吧'); }
+  ta.remove();
+}
 
 /* 推荐池：排除水果、饮料；荤菜/素菜/凉菜/汤羹这些才算正经菜 */
 const REC_EXCLUDE = ['水果','饮料'];
@@ -2842,64 +3736,8 @@ function pickRecommend(force){
 
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } }
 
-function rollRec(first){
-  const grid = $('#recGrid');
-  if(!grid) return;
-  if(first) recCache = [];
-  const list = pickRecommend(!first);
-  if(!list.length){
-    grid.innerHTML = `<div class="empty" style="grid-column:1/-1"><div class="big">🤔</div><p>菜单空空如也，没菜可选</p><p style="font-size:12px">先去「菜单」添几道，再回来抓阄</p></div>`;
-    return;
-  }
-  grid.innerHTML = list.map(x=>{
-    const pic = phCell(x, x.emoji || '🍲', {thumb:true});
-    const mark = x.premade ? '<span class="premade-mark">预制</span>' : '';
-    const inf = recStockInfo(x);
-    let urgentTag = '';
-    if(x.premade && inf.pLeft != null && inf.pLeft >= 0 && inf.pLeft <= DB.warnDays){
-      urgentTag = `<span class="urgent-mark">临期 ${inf.pLeft} 天</span>`;
-    }else if(inf.urgent > 0){
-      urgentTag = `<span class="urgent-mark">用临期食材 ${inf.urgent} 样</span>`;
-    }
-    return `<div class="dish${x.ok?'':' greyed'}" onclick="addToCart('${x.id}',true)">
-      <div class="pic ph">${pic}${mark}${urgentTag}</div>
-      <div class="info">
-        <div class="dname">${esc(x.name)}</div>
-        <div class="dmeta"><span class="stars">${'★'.repeat(x.rating)}</span><span class="cat-dot">· ${x.time}分钟</span></div>
-        <div style="margin-top:7px;font-size:11px;color:${x.ok?'var(--green)':'var(--red)'}">
-          ${x.ok ? (x.byDrink ? '库存有 · 点我加入' : (x.byPremade ? '预制现成 · 点我加入' : '食材齐 · 点我加入')) : '缺 '+x.missing.map(m=>esc(m.name)).join('、')}
-        </div>
-      </div>
-    </div>`;
-  }).join('');
-}
-
-function addToCart(id, silent){
-  if(!DB.cart.includes(id)) DB.cart.push(id);
-  save(); renderCart(); renderMenu();
-  if(silent) toast('已加入今日菜单');
-}
-function removeFromCart(id){
-  DB.cart = DB.cart.filter(x=>x!==id);
-  save(); renderCart(); renderMenu();
-}
-function clearCart(){
-  if(!DB.cart.length) return;
-  DB.cart = []; save(); renderCart(); renderMenu(); toast('已清空，肚子重新待命');
-}
-function copyMissing(){
-  const dishes = cartRows().filter(r=>r.kind==='dish').map(r=>r.d);
-  const m = {};
-  dishes.forEach(d=>checkDish(d).missing.forEach(x=>{ m[x.name] = x.need || ''; }));
-  const keys = Object.keys(m);
-  if(!keys.length){ toast('食材都齐了，不用买'); return; }
-  const txt = keys.map(k=> m[k] ? `${k} ${m[k]}` : k).join('\n');
-  navigator.clipboard?.writeText(txt).then(()=>toast('补货清单已复制')).catch(()=>{
-    const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select();
-    try{ document.execCommand('copy'); toast('补货清单已复制'); }catch(e){ toast('复制失败，请手动记下'); }
-    ta.remove();
-  });
-}
+/* 菜单/详情页/推荐卡的老入口：一律走「哪天 + 哪餐 + 份量」弹层 */
+function addToCart(id){ openPlanAdd(id); }
 
 /* ---------- 弹层 ---------- */
 let sheetStack = [];
@@ -3047,7 +3885,7 @@ function openItemForm(id){
     </div>
   `;
   const acts = it
-    ? [{label:'删除', cls:'danger', onClick:()=>{ if(confirm('删除「'+it.name+'」？')){ dropPhoto(it.img); DB.items = DB.items.filter(x=>x.id!==it.id); DB.cart = DB.cart.filter(x=>x!=='p:'+it.id); save(); renderStock(); renderMenu(); renderCart(); closeSheet(); toast('已删除'); } }},
+    ? [{label:'删除', cls:'danger', onClick:()=>{ if(confirm('删除「'+it.name+'」？')){ dropPhoto(it.img); DB.items = DB.items.filter(x=>x.id!==it.id); DB.cart = DB.cart.filter(x=>x!=='p:'+it.id); save(); renderStock(); renderMenu(); renderPlanShop(); closeSheet(); toast('已删除'); } }},
        {label:'保存', onClick:()=>submitItem(id, false, it)}]
     : [{label:'保存', cls:'', style:'width:100%', onClick:()=>submitItem('', false, null)}];
 
@@ -3318,7 +4156,7 @@ function openPremadeDetail(itemId){
   const dl = daysLeft(it.expire);
   const okNow = premadeOK(it);
   const cartId = 'p:'+it.id;
-  const inCart = DB.cart.includes(cartId);
+  const inCart = hasPlanFor(cartId);
   const body = `
     <div class="detail-pic ph" style="background:linear-gradient(140deg,#F1F6EC,#E6EFDD)">
       ${phCell(it, '🍱', {})}
@@ -3338,11 +4176,11 @@ function openPremadeDetail(itemId){
       <button class="btn small ghost" onclick="usePremade('${it.id}')">🍽 吃一份（库存 -1）</button>
     </div>
   `;
-  const acts = inCart
-    ? [{label:'从今日菜单移除', cls:'danger', onClick:()=>{ removeFromCart(cartId); closeSheet(); }},
-       {label:'加入今日菜单', cls:'ghost', onClick:()=>{ closeSheet(); toast('它已经在今日菜单里坐着了，不用再加一遍'); }}]
-    : [{label:'改份数', cls:'ghost', onClick:()=>{ closeSheet(); openItemForm(it.id); }},
-       {label:'加入今日菜单', onClick:()=>{ addToCart(cartId, true); closeSheet(); }}];
+  const acts = [
+    {label:'改份数', cls:'ghost', onClick:()=>{ closeSheet(); openItemForm(it.id); }},
+    {label: inCart ? '已排进计划 · 再加一次' : '加进计划', cls: inCart ? '' : 'ghost',
+     onClick:()=>{ closeSheet(); openPlanAdd(cartId); }}
+  ];
   openSheet(it.name, body, acts);
 }
 
@@ -3392,7 +4230,7 @@ function openDishDetail(id){
     </div>`;
   }).join('');
 
-  const inCart = DB.cart.includes(d.id);
+  const inCart = hasPlanFor(d.id);
   const body = `
     <div class="detail-pic ph">${pic}</div>
     <div class="kv">
@@ -3409,11 +4247,11 @@ function openDishDetail(id){
     <div class="section-title" style="margin-top:4px">${r.recipeCount>1?'本配方所需食材':'所需食材'}<span class="line"></span></div>
     ${ingHTML || '<div class="empty" style="padding:20px"><p style="font-size:13px">食材一栏还空着，纯抽象派做法</p></div>'}
   `;
-  const acts = inCart
-    ? [{label:'从今日菜单移除', cls:'danger', onClick:()=>{ removeFromCart(d.id); closeSheet(); }},
-       {label:'编辑', cls:'ghost', onClick:()=>{ closeSheet(); openDishForm(d.id); }}]
-    : [{label:'编辑', cls:'ghost', onClick:()=>{ closeSheet(); openDishForm(d.id); }},
-       {label:'加入今日菜单', onClick:()=>{ addToCart(d.id); closeSheet(); }}];
+  const acts = [
+    {label:'编辑', cls:'ghost', onClick:()=>{ closeSheet(); openDishForm(d.id); }},
+    {label: inCart ? '已排进计划 · 再加一次' : '加进计划', cls: inCart ? '' : 'ghost',
+     onClick:()=>{ closeSheet(); openPlanAdd(d.id); }}
+  ];
   openSheet(d.name, body, acts);
 }
 
@@ -3496,7 +4334,7 @@ function openDishForm(id){
   `;
   let selCat = f.cat, selEmoji = f.emoji, selPre = !!f.premade;
   const acts = d
-    ? [{label:'删除', cls:'danger', onClick:()=>{ if(confirm('删除「'+d.name+'」？')){ dropPhoto(d.img); DB.dishes = DB.dishes.filter(x=>x.id!==d.id); DB.cart = DB.cart.filter(x=>x!==d.id); save(); renderMenu(); renderCart(); closeSheet(); toast('已删除'); } }},
+    ? [{label:'删除', cls:'danger', onClick:()=>{ if(confirm('删除「'+d.name+'」？')){ dropPhoto(d.img); DB.dishes = DB.dishes.filter(x=>x.id!==d.id); DB.cart = DB.cart.filter(x=>x!==d.id); save(); renderMenu(); renderPlanShop(); closeSheet(); toast('已删除'); } }},
        {label:'保存', onClick:()=>submitDish(d.id)}]
     : [{label:'保存', onClick:()=>submitDish('')}];
 
@@ -4212,7 +5050,7 @@ function submitDish(id){
   }
   // 停在某个分类里保存时，如果菜的分类和当前分类不一致，就跟过去，别让刚建的菜“消失”
   if(state.menuCat !== '全部' && DISH_CATS.indexOf(cat) >= 0 && state.menuCat !== cat) state.menuCat = cat;
-  save(); renderMenu(); renderCart(); closeSheet();
+  save(); renderMenu(); renderPlanShop(); closeSheet();
   toast(id ? '已保存' : '已添加到「' + cat + '」');
 }
 
@@ -4608,7 +5446,7 @@ function settingsBodyHTML(){
           <button class="btn small ghost" onclick="openShareCode()">🔗 分享菜单码</button>
           <button class="btn small ghost" onclick="openImportMenu()">📥 添加菜单</button>
         </div>
-        <div class="hint">家庭码决定你看的是哪一份<b>库存 / 菜单 / 今日点菜</b>，点家庭名字就切过去；新码建好，立刻搬进去。
+        <div class="hint">家庭码决定你看的是哪一份<b>库存 / 菜单 / 计划 / 采购</b>，点家庭名字就切过去；新码建好，立刻搬进去。
           <b>分享菜单码</b>只是挑一家、把它家的码复制给你，发过去让对方用<b>添加菜单</b>粘上，再选合并还是覆盖，菜谱就搬过来了；搬完两边各改各的，互不打扰。
           至于背景色、保质期怎么显示，这些是你自己的口味，不跟着家庭切。</div>
       </div>
@@ -4705,24 +5543,36 @@ function settingsBodyHTML(){
         · 有预制菜的菜（库存里有同名预制菜且还有份数，或自己把状态标成「预制」）不会变灰，卡片上写「热一下就能上桌」；<br>
         · 给菜或库存条目拍照后，照片存在 <b>Supabase Storage</b>（桶 dish-photos），数据里只留路径，所以照片再多也不会把同步包撑大。列表看的是 240px 缩略图，详情看 720px 大图；换图或删条目时旧图会顺手清掉，偶尔残留可以在设置的「照片与存储」里点清理。
 
-        <div class="section-title">三、今日点菜<span class="line"></span></div>
-        把想吃的菜加进来，能看到总耗时和缺料汇总；还没想好时可以让它按「优先消耗库存」或「随机」推荐，
-        推荐会排除水果和饮料，至少给一道荤菜、再配一道素菜/凉菜/汤羹。
-        选「优先消耗库存」时，先推现成的预制菜，再推拿临期食材能做的菜。
+        <div class="section-title">三、计划（一周三餐）<span class="line"></span></div>
+        顶上一排是<b>今天起 7 天</b>，点哪天就看哪天；每天分 <b>早餐 / 午餐 / 晚餐</b>，每道菜后面那个 <b>×1.5</b> 就是份量，点一下能改成 0.5～3 份，食材用量和采购量会跟着算。<br>
+        · <b>＋ 加菜</b>：点了会直接跳到「菜单」并停在该餐对应的分类——早餐进<b>主食</b>，午餐/晚餐进<b>荤菜</b>，左边分类栏还能随手换（比如再加一道素菜、一杯饮料）。挑菜时每张卡片左下角有个 <b>＋</b>，点一下就是选中（变绿色 ✓），再点一下取消；底部那条会写「已挑几道 · 加到哪天哪餐」。攒够了点 <b>确认</b> 回到计划并写进去（份量默认 1 份，进去后点 ×1 还能改），点 <b>取消</b> 就什么都不加。挑菜过程中原来的「右下角 ＋ 新增菜」和点卡片看详情会暂时让位给选菜；<br>
+        · 菜单页和菜谱详情里的「加进计划」不走挑菜模式，还是弹「哪天 / 哪一餐 / 几份」那个小窗；<br>
+        · <b>🍳 推荐这餐</b>：先自己选「排到哪天 / 哪一餐 / 生成几道 / 偏好（不限、快手 ≤15 分、荤一点、素一点、高分）/ 推荐依据（优先消耗库存 or 随机）」，再给你一组候选——勾掉的不会进计划，点「加入计划」才真正写进去，「↻ 换一批」重新生成。正餐是荤菜 + 素菜/凉菜/汤羹，早餐是主食 + 小吃/水果/饮料；<br>
+        · <b>✨ 帮我排一周</b>：同样先出草稿——只补还空着的餐，一整周按天轮换着配，勾掉不想写进去的那餐，点「加入计划」才落表；<br>
+        · <b>🧹 清空这天</b>：只清当前这一天。<br>
+        选「优先消耗库存」时先推现成的预制菜，再推拿临期食材能做的菜；推荐会排除水果和饮料。
 
-        <div class="section-title">四、设置（就是这一页）<span class="line"></span></div>
+        <div class="section-title">四、采购清单<span class="line"></span></div>
+        按计划里 7 天内的菜自动算：要吃多少、库存有多少，<b>不够的才列出来</b>，并写清「需补多少 / 库存多少 / 用在哪些菜」。<br>
+        · 按库存分类的顺序分组，同一分类里会照二级顺序排；<br>
+        · <b>可选食材</b>缺了也会列，但整行标灰，买不买随你；<b>择一</b>的那几样如果一样都没有，会分开列并标「择一」；<br>
+        · 左下角勾选框标记「买到了」，勾掉就变淡；<br>
+        · <b>＋</b> 可以加卫生纸、一次性手套这类不进食库存的东西，或者直接点「🧾 其他」里的 ✕ 删掉；<br>
+        · <b>📋 复制清单</b> 复制成纯文本，粘到家人群里照着买。
+
+        <div class="section-title">五、设置（就是这一页）<span class="line"></span></div>
         · <b>通用功能</b>：换背景色（18 种莫兰迪色，或直接填色号）、切换保质期显示方式、临期提醒天数、照片与存储（云端照片统计 / 清理孤立图 / 建桶 SQL）；改完立即生效，这些都属于<b>你自己</b>，不跟着家庭切；<br>
         · <b>账号管理</b>：我的家庭（绑定 / 切换 / 改名 / 解绑家庭码）、登录账号、导出导入备份、清空数据；<br>
         · <b>使用手册</b>：这一节。设置是独立页面，进来后底部导航会收起，点右上角 <b>←</b>（就是原来的 ⚙️），或用手势/浏览器返回，就回到刚才那一页。
 
-        <div class="section-title">五、账号 / 家庭码 / 多设备<span class="line"></span></div>
+        <div class="section-title">六、账号 / 家庭码 / 多设备<span class="line"></span></div>
         这里把两件事拆开了：<br>
         · <b>账号 + 密码</b>管「你这个人」：背景色、保质期展示方式、临期天数、家庭名称等个性化设置都挂在这个账号下，换手机登录同一个账号，设置就跟着回来；<br>
-        · <b>家庭码</b>管「看哪一份数据」：库存 / 菜单 / 今日点菜按家庭码分开存。家人把自己手机上的账号登录好，再绑定同一个家庭码，就共用同一家的库存菜单；各自看到的界面风格仍然是自己的。<br>
+        · <b>家庭码</b>管「看哪一份数据」：库存 / 菜单 / 计划 / 采购按家庭码分开存。家人把自己手机上的账号登录好，再绑定同一个家庭码，就共用同一家的库存菜单；各自看到的界面风格仍然是自己的。<br>
         · 一个账号可以绑<b>多个家庭码</b>（比如自己家、爸妈家），在「账号管理 → 我的家庭」里点名字就能切换；不想同步了就解绑，家人的数据不会动。<br>
         · 绑定家庭码时填「显示名称」，只是你自己看到的名字，不影响家庭码本身；顶栏那个小胶囊上写的就是它，点一下即刷新云端数据。<br>
-        · <b>分享菜单</b>：分成两步——分享方点「🔗 分享菜单码」，选一家（默认当前家庭）并复制它的家庭码发给家人；接收方在自己手机上点「📥 添加菜单」，粘贴这串家庭码，再选<b>合并</b>（同名菜跳过）或<b>覆盖</b>（用对方的替换自己的菜单），就把菜谱复制到自己家了。复制完两边各自修改、互不影响，库存和今日点菜不会被带走。<br>
-        · <b>没登录时</b>页面照常可以打开：库存、菜单、今日点菜、设置都能点进去看，顶上会有一条「示例数据」提示，里面的库存菜单都是示例、改动不保存；要开始记录自己家的数据，点提示条上的<b>登录</b>或<b>创建账号</b>（也可以进设置 → 账号管理）。创建账号时账号名不能和已有账号重复，建好后会立刻切到这个账号的第一个家庭码。<br>
+        · <b>分享菜单</b>：分成两步——分享方点「🔗 分享菜单码」，选一家（默认当前家庭）并复制它的家庭码发给家人；接收方在自己手机上点「📥 添加菜单」，粘贴这串家庭码，再选<b>合并</b>（同名菜跳过）或<b>覆盖</b>（用对方的替换自己的菜单），就把菜谱复制到自己家了。复制完两边各自修改、互不影响，库存、计划和采购不会被带走。<br>
+        · <b>没登录时</b>页面照常可以打开：库存、菜单、计划、采购、设置都能点进去看，顶上会有一条「示例数据」提示，里面的库存菜单都是示例、改动不保存；要开始记录自己家的数据，点提示条上的<b>登录</b>或<b>创建账号</b>（也可以进设置 → 账号管理）。创建账号时账号名不能和已有账号重复，建好后会立刻切到这个账号的第一个家庭码。<br>
         · 退出登录后这台设备同样回到「示例数据」状态，各个页面仍然能浏览，云端的库存菜单不丢，下次用同一组账号密码登录就回来。<br>
         · 两台手机填同一组账号密码登录后，数据 1 秒内自动上传、另一台 25 秒内自动拉取；手机上点浏览器菜单里的「添加到主屏幕」，就有个像 App 的图标。
       </div>
@@ -4820,7 +5670,7 @@ async function autoOfflineThumbs(){
         changed++;
       }catch(e){ break; }               // 这台设备连不上就不再试
     }
-    if(changed){ pruneImgT(); save(); renderStock(); renderMenu(); renderCart(); }
+    if(changed){ pruneImgT(); save(); renderStock(); renderMenu(); renderPlanShop(); }
   }catch(e){ console.warn('自动补离线缩略图跳过', e); }
 }
 
@@ -4873,7 +5723,7 @@ async function shrinkImgTs(){
     }catch(e){ console.warn('缩略图降规格失败', rec.name, e); }
   }
   const cut = pruneImgT();
-  if(changed || cut){ save(); renderStock(); renderMenu(); renderCart(); }
+  if(changed || cut){ save(); renderStock(); renderMenu(); renderPlanShop(); }
   return changed;
 }
 
@@ -4989,8 +5839,12 @@ function importData(){
         if(!confirm('导入会把现在这份全换掉，本机旧数据就没了，确定要换？')) return;
         DB = o;
         DB.cart = Array.isArray(DB.cart)?DB.cart:[];
+        DB.plan = (DB.plan && typeof DB.plan === 'object') ? DB.plan : {};
+        DB.shopExtra = Array.isArray(DB.shopExtra)?DB.shopExtra:[];
+        DB.shopGot = Array.isArray(DB.shopGot)?DB.shopGot:[];
         if(typeof DB.warnDays!=='number') DB.warnDays = 3;
         DB.prefs = normPrefs(DB.prefs);
+        migratePlan();
         save(); renderAll(); closeSheet(); toast('导入成功，家底换成新的了');
       }catch(e){ toast('文件读不出来：'+e.message); }
     };
@@ -5001,11 +5855,13 @@ function importData(){
 function clearSeed(){
   if(!confirm('清空所有库存和菜单？清完冰箱和锅都归零，之后可以重新录自己的。')) return;
   DB.items = []; DB.dishes = []; DB.cart = [];
+  DB.plan = {}; DB.shopExtra = []; DB.shopGot = [];
   save(); renderAll(); closeSheet(); toast('清空完毕，仓库比脸还干净');
 }
 function resetAll(){
   if(!confirm('恢复成刚打开时的示例数据？现在这些会全部消失，当没来过。')) return;
-  DB = seedData(); save(); renderAll(); closeSheet(); toast('已恢复示例');
+  DB = seedData(); DB.plan = {}; DB.shopExtra = []; DB.shopGot = []; migratePlan();
+  save(); renderAll(); closeSheet(); toast('已恢复示例');
 }
 
 /* =========================================================
@@ -5224,6 +6080,9 @@ function packDB(){
     items: DB.items,
     dishes: DB.dishes,
     cart: DB.cart,
+    plan: DB.plan || {},           // 一周计划：哪天哪餐吃哪道、几份
+    shopExtra: DB.shopExtra || [], // 采购清单里自己加的非食材项
+    shopGot: DB.shopGot || [],     // 采购清单已买勾选（按归一化名字）
     cats: catsList(),              // 侧边栏分类结构跟着家庭走，家人看到的侧边栏一致
     _editedAt: DB._editedAt || 0
   };
@@ -5403,10 +6262,14 @@ function applyRemote(row){
   DB.items  = Array.isArray(d.items)  ? d.items  : [];
   DB.dishes = Array.isArray(d.dishes) ? d.dishes : [];
   DB.cart   = Array.isArray(d.cart)   ? d.cart   : [];
+  DB.plan   = (d.plan && typeof d.plan === 'object') ? d.plan : {};
+  DB.shopExtra = Array.isArray(d.shopExtra) ? d.shopExtra : [];
+  DB.shopGot   = Array.isArray(d.shopGot)   ? d.shopGot   : [];
   DB.cats   = Array.isArray(d.cats)   ? d.cats   : DB.cats;   // 云端没带分类结构就保留本机的
   DB._editedAt = d._editedAt || Date.parse(row.updated_at || '') || Date.now();
   migrateItems();
   migrateDishes();
+  migratePlan();
   mirrorPrefs();
   try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){}
   if(SYNC.fid){
@@ -5738,7 +6601,8 @@ function disconnectSync(){
 const TITLES = {
   stock: ['舌尖上的我们','库存 · 看看家里还有什么'],
   menu:  ['舌尖上的我们','菜单 · 家里会做的菜都在这'],
-  cart:  ['舌尖上的我们','今日点菜 · 今天想吃点什么'],
+  plan:  ['舌尖上的我们','计划 · 今天起 7 天吃什么，一次排好'],
+  shop:  ['舌尖上的我们','采购 · 缺什么都在这，照单买就行'],
   settings: ['设置','换背景色、账号与同步、使用手册']
 };
 function switchTab(t){
@@ -5749,7 +6613,10 @@ function switchTab(t){
   $('#pageTitle').textContent = tl[0];
   $('#pageSub').textContent = tl[1];
   const fab = $('#fab');
-  if(fab) fab.style.display = (t === 'settings') ? 'none' : '';
+  if(fab) fab.style.display = (t === 'settings' || isPicking()) ? 'none' : '';
+  if(isPicking() && t === 'menu'){
+    $('#pageSub').textContent = '挑菜 → ' + dayLabelOf(state.pick.dayKey) + ' · ' + mealNameOf(state.pick.meal);
+  }
   const inSet = (t === 'settings');
   document.body.classList.toggle('in-settings', inSet);   // 设置页隐藏底部导航
   const sb = $('#setBtn');
@@ -5762,11 +6629,12 @@ function switchTab(t){
 function onFab(){
   if(state.tab === 'stock') openAddSheet();
   else if(state.tab === 'menu') openDishForm('');
-  else {
-    // 今日点菜页：跳到菜单去挑
-    switchTab('menu');
-    toast('挑一道菜，点开加入今日菜单');
+  else if(state.tab === 'plan'){
+    // 计划页的 ＋：给当前这天、当前时间对应的那餐挑一道
+    startPick(state.planDay || todayKey(), state.planMealAdd || defaultMeal());
   }
+  else if(state.tab === 'shop') openShopExtra();
+  else switchTab('menu');
 }
 /* 库存页的 ＋：先选「单个添加」还是「批量粘贴」 */
 function openAddSheet(){
@@ -5797,15 +6665,14 @@ function renderAll(){
   if(ul && !ul.children.length) ul.innerHTML = UNITS.map(u=>`<option value="${u}"></option>`).join('');
   if(state.tab === 'stock') renderStock();
   if(state.tab === 'menu') renderMenu();
-  if(state.tab === 'cart') renderCart();
+  if(state.tab === 'plan') renderPlan();
+  if(state.tab === 'shop') renderShop();
   if(state.tab === 'settings'){
     // 进入设置页时整页重建一次，之后的同步刷新只更新色块/选项状态，不打断正在输入的色号
     renderSettings(!!renderAll._forceSet);
     renderAll._forceSet = false;
   }
-  const dot = $('#cartDot');
-  if(DB.cart.length){ dot.style.display='block'; dot.textContent = DB.cart.length; }
-  else dot.style.display='none';
+  updateShopDot();
 }
 
 /* ---------- 启动 ---------- */
@@ -5814,17 +6681,19 @@ bootPrefs();       // 个性化设置 + 家庭码绑定（老数据会自动迁�
 bootGate();        // 没登录 → 切到示例数据（页面照常可浏览，顶部有条登录提示）
 renderAll();
 (function initTab(){
-  const h = (location.hash || '').replace('#','');
-  switchTab(['stock','menu','cart','settings'].indexOf(h) >= 0 ? h : 'stock');
+  let h = (location.hash || '').replace('#','');
+  if(h === 'cart') h = 'plan';                    // 老书签「今日点菜」→ 计划页
+  switchTab(['stock','menu','plan','shop','settings'].indexOf(h) >= 0 ? h : 'stock');
 })();
 window.addEventListener('hashchange', ()=>{
-  const h = (location.hash || '').replace('#','');
-  if(['stock','menu','cart','settings'].indexOf(h) >= 0 && h !== state.tab) switchTab(h);
+  let h = (location.hash || '').replace('#','');
+  if(h === 'cart') h = 'plan';
+  if(['stock','menu','plan','shop','settings'].indexOf(h) >= 0 && h !== state.tab) switchTab(h);
 });
 /* 浏览器/手势返回：从设置页退回原来的页面 */
 window.addEventListener('popstate', ()=>{
   const h = (location.hash || '').replace('#','');
-  if(['stock','menu','cart','settings'].indexOf(h) >= 0 && h !== state.tab) switchTab(h);
+  if(['stock','menu','plan','shop','settings'].indexOf(h) >= 0 && h !== state.tab) switchTab(h);
 });
 initSync();
 bindBackgroundFlush();   // 切后台/关页面/锁屏前，把待推改动立刻补发一次
