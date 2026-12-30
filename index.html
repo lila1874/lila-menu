@@ -144,6 +144,13 @@ input:focus,select:focus,textarea:focus{outline:none;}
 .add-pick.on{border-color:var(--primary);background:var(--primary-soft);}
 .add-pick.on b{color:var(--primary);}
 
+/* ===== 数量行：加减按钮 ===== */
+.qtyrow{display:flex;align-items:center;gap:8px;}
+.qtyrow input{flex:1;min-width:0;}
+.qtyrow .stp{width:44px;height:44px;flex:none;border-radius:13px;border:1px solid var(--line);background:#fff;
+  font-size:20px;line-height:1;color:var(--ink);font-family:inherit;cursor:pointer;padding:0;}
+.qtyrow .stp:active{background:#F7F1E6;}
+
 /* ===== 搜索 ===== */
 .search{position:relative;margin-bottom:10px;}
 .search input{
@@ -152,11 +159,14 @@ input:focus,select:focus,textarea:focus{outline:none;}
 }
 .search .mag{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.45;}
 
+/* 右列的筛选/搜索区吸顶：往下滚只有条目和菜品在动，侧栏和控件不动 */
+.stock-head{position:sticky;top:var(--topH,72px);z-index:18;background:var(--bg);padding:2px 0 8px;}
+
 /* ===== 库存 / 菜单：左侧浮动分类栏 + 右侧内容 ===== */
 .stock-pane,.menu-pane{display:flex;gap:9px;align-items:flex-start;}
 .stock-side{
   width:112px;flex:none;align-self:flex-start;background:#fff;border-radius:16px;box-shadow:var(--shadow);
-  padding:7px 4px;position:sticky;top:72px;max-height:calc(100vh - 146px);overflow-y:auto;overscroll-behavior:contain;
+  padding:7px 4px;position:sticky;top:var(--topH,72px);max-height:calc(100vh - var(--topH,72px) - 92px);overflow-y:auto;overscroll-behavior:contain;
   scrollbar-width:none;z-index:20;
 }
 .stock-side::-webkit-scrollbar{display:none;}
@@ -188,8 +198,8 @@ input:focus,select:focus,textarea:focus{outline:none;}
 .side-sub .si-n{font-size:9px;color:var(--ink3);flex:none;}
 .side-sub.on{background:var(--primary-soft);border-left-color:var(--primary);color:var(--primary);font-weight:600;}
 /* 菜单页：窄一点的分类栏 + 紧凑卡片 */
-.menu-side{width:100px;}
-.menu-side .side-item{font-size:12px;padding:10px 5px;gap:4px;}
+.menu-side{width:78px;}
+.menu-side .side-item{font-size:11.5px;padding:10px 3px;gap:3px;}
 .menu-side .side-item .si-t{overflow:visible;white-space:normal;letter-spacing:-.3px;}
 /* 库存侧栏更窄：只留分类名，数量都搬到上面的统计区 */
 #stockSide{width:94px;padding:6px 3px;}
@@ -724,6 +734,7 @@ body.in-settings .view{padding-bottom:36px;}
       <div class="pane stock-pane">
         <aside class="stock-side" id="stockSide"></aside>
         <div class="stock-main">
+          <div class="stock-head" id="stockHead">
           <div class="stats">
             <div class="stat tap" id="stAllBox" onclick="setStockStatus('all')"><b id="stTotal">0</b><span>条目数</span></div>
             <div class="stat warn tap" id="stSoonBox" onclick="setStockStatus('soon')"><b id="stSoon">0</b><span>临期</span></div>
@@ -741,6 +752,7 @@ body.in-settings .view{padding-bottom:36px;}
             <button class="btn small ghost bulk-btn" id="bulkBtn" onclick="toggleSelMode()">🗑 批量</button>
           </div>
           <div class="bulk-bar" id="stockBulkBar" style="display:none"></div>
+          </div>
           <div id="stockList"></div>
         </div>
       </div>
@@ -751,11 +763,13 @@ body.in-settings .view{padding-bottom:36px;}
       <div class="pane menu-pane">
         <aside class="stock-side menu-side" id="menuSide"></aside>
         <div class="stock-main">
-          <div class="search">
+          <div class="stock-head" id="menuHead">
+          <div class="scope-line" id="menuScope" style="margin:0 0 6px 2px"></div>
+          <div class="search" style="margin-bottom:2px">
             <span class="mag">🔍</span>
-            <input id="menuSearch" type="text" placeholder="搜索菜品 / 食材（在当前分类里搜）" oninput="onMenuSearch(this.value)">
+            <input id="menuSearch" type="text" placeholder="" oninput="onMenuSearch(this.value)">
           </div>
-          <div class="scope-line" id="menuScope"></div>
+          </div>
           <div class="grid" id="menuGrid"></div>
         </div>
       </div>
@@ -816,7 +830,7 @@ body.in-settings .view{padding-bottom:36px;}
    ========================================================= */
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !/(^|\.)doubao\.link$/.test(location.hostname)) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=2026-12-30.18').then(function (reg) {
+    navigator.serviceWorker.register('./sw.js?v=2026-12-30.22').then(function (reg) {
       // 有新版就让它立刻接管并重载，保证每台设备跑的是同一版页面
       if (reg.update) reg.update();
       reg.addEventListener('updatefound', function () {
@@ -853,7 +867,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/(^|\.)do
 
 /* ---------- 常量 ---------- */
 const STORE_KEY = 'jiacai.db.v1';
-const BUILD = '2026-12-30.18';   // 版本戳：两台设备显示不一样时，先比这个（设置 → 账号管理 → 云端那一行）
+const BUILD = '2026-12-30.22';   // 版本戳：两台设备显示不一样时，先比这个（设置 → 账号管理 → 云端那一行）
 const ITEM_CATS = ['食材','预制菜','零食','酒水饮料'];
 // 食材再细分六类：粮油米面 / 调味料 / 蔬菜豆制品 / 肉禽水产 / 水果 / 干货
 const FOOD_SUBS = ['粮油米面','调味料','蔬菜豆制品','肉禽水产','水果','干货'];
@@ -2932,10 +2946,10 @@ function renderMenu(){
     const on = state.menuCat===c;
     const pool = (c==='全部') ? all : all.filter(x=>x.cat===c);
     const n = (hasQ ? pool.filter(hit) : pool).length;
-    const dim = hasQ && !n ? ' dim' : '';
+    const dim = hasQ && !n ? ' dim' : '';       // 侧栏只写类别，数量已经在列表顶上了，腾出宽度给卡片
     const label = (c==='全部') ? '🍽 全部' : `${CAT_ICON[c]||''} ${c}`;
     return `<div class="side-item${on?' on':''}${dim}" onclick="setMenuCat('${c}')">
-      <span class="si-t">${label}</span><span class="si-n">${n}</span></div>`;
+      <span class="si-t">${label}</span></div>`;
   }).join('');
 
   let list = shown.slice();
@@ -3258,6 +3272,29 @@ function renderPlan(){
 }
 
 function setRecMode(m){ state.recMode = m; renderPlan(); }
+
+/* 顶栏实际高度（有登录提示条时会变高）→ 侧栏和吸顶控件都跟着它，别钻到标题底下 */
+function syncTopH(){
+  const tb = document.querySelector('.topbar');
+  const h = tb ? Math.round(tb.getBoundingClientRect().height) : 72;
+  document.documentElement.style.setProperty('--topH', Math.max(0, h) + 'px');
+}
+if(typeof window !== 'undefined'){
+  window.addEventListener('resize', syncTopH);
+  window.addEventListener('orientationchange', ()=>setTimeout(syncTopH, 120));
+  try{
+    if(window.ResizeObserver){
+      const ro = new ResizeObserver(()=>syncTopH());
+      const tb = document.querySelector('.topbar');
+      if(tb) ro.observe(tb);
+    }
+  }catch(e){}
+  if(document.readyState !== 'loading') setTimeout(syncTopH, 0);
+  else document.addEventListener('DOMContentLoaded', syncTopH);
+}
+
+/* 换页后顶栏高度可能变（副标题换行），顺手对齐一次 */
+function afterTabSwitched(){ syncTopH(); }
 
 /* ---------- 计划：加菜弹层（哪天 / 哪餐 / 份量） ---------- */
 function openPlanAdd(id, dayKey, meal, recipe){
@@ -4407,6 +4444,22 @@ function unitChipList(cat, cur){
   return out.slice(0, 12);
 }
 
+/* 数量后面的加减按钮：按单位决定一步多大——论个的 +1，称重的 +50g，升/公斤 +0.5 */
+function itemQtyStep(dir){
+  const q = document.querySelector('#f_qty');
+  if(!q) return;
+  const uEl = document.querySelector('#f_unit');
+  const unit = uEl ? String(uEl.value || '').trim() : '';
+  const dim = dimOf(unit);
+  let step = 1;
+  if(dim === 'mass') step = /^(kg|千克|公斤|斤|两)$/.test(unit) ? 0.5 : 50;
+  else if(dim === 'vol') step = /^(L|升)$/.test(unit) ? 0.5 : 50;
+  else if(dim === 'serv') step = 0.5;
+  const cur = Number(q.value) || 0;
+  q.value = Math.max(0, Math.round((cur + dir * step) * 100) / 100);
+  q.dispatchEvent(new Event('input', { bubbles:true }));
+}
+
 function openItemForm(id){
   const it = id ? DB.items.find(x=>x.id===id) : null;
   // 新建时：如果在库存的某个分类（含二级）里点的「＋」，就默认落到那个分类
@@ -4420,16 +4473,13 @@ function openItemForm(id){
   const body = `
     <div class="field"><label>名称</label>
       <input id="f_name" type="text" value="${esc(f.name)}" placeholder="叫它什么？鸡蛋 / 牛奶 / 薯片"></div>
-    <div class="field"><label>分类</label>
-      <div class="opt-grid">${catNames().map(c=>`<button class="opt${f.cat===c?' on':''}" data-cat="${c}">${catIconOf(c)} ${c}</button>`).join('')}</div>
-    </div>
-    <div class="field" id="subField" style="${subsOfCat(f.cat).length?'':'display:none'}"><label id="subLabel">${subLabelOf(f.cat)}</label>
-      <div class="opt-grid four" id="subGrid">${subsOfCat(f.cat).map(s=>`<button class="opt${(f.sub||'')===s?' on':''}" data-sub="${s}">${subIconOf(s)} ${s}</button>`).join('')}</div>
-      <div class="hint" id="subHint">${subHintOf(f.cat)}</div>
-    </div>
-    <div class="field"><label>数量与单位</label>
-      <div class="twocol">
+    <div class="field"><label>数量</label>
+      <div class="qtyrow">
         <input id="f_qty" type="number" step="any" value="${f.qty}" placeholder="数量">
+        <button type="button" class="stp" onclick="itemQtyStep(1)" aria-label="加一点">＋</button>
+        <button type="button" class="stp" onclick="itemQtyStep(-1)" aria-label="减一点">−</button>
+      </div>
+      <div style="margin-top:8px">
         <input id="f_unit" type="text" value="${esc(f.unit)}" placeholder="单位" autocomplete="off">
       </div>
       <div class="unit-chips" id="unitChips">${unitChipList(f.cat, f.unit).map(u=>`<button type="button" class="uchip${u===String(f.unit||'').trim()?' on':''}" data-unit="${esc(u)}">${esc(u)}</button>`).join('')}</div>
@@ -4492,8 +4542,6 @@ function openItemForm(id){
       </div>
       <div class="hint" id="drinkHint">只有酒水饮料才问这个：要冲的写清最低水温，能直接喝就选常温或冷藏。放着的位置归上面「储存条件」管，别混。</div>
     </div>
-    <div class="field"><label>备注（可选）</label>
-      <input id="f_note" type="text" value="${esc(f.note)}" placeholder="比如：分两包 / 给娃留的"></div>
     <div class="field"><label>照片（可选）</label>
       <div class="imgpick">
         <div class="prev ph" id="itemImgPrev">${phCell({img:f.img}, '🖼', {})}</div>
@@ -4503,6 +4551,15 @@ function openItemForm(id){
         </div>
       </div>
       <div class="hint" id="itemImgTip" data-live="1">${f.img?(isPhotoPath(f.img)?'图已经在云端，列表里会显示小图':'现在还是本机内嵌的图'):'拍张包装或实物，下次翻冰箱前先翻手机；不拍也完全能用'}</div>
+    </div>
+    <div class="field"><label>备注（可选）</label>
+      <input id="f_note" type="text" value="${esc(f.note)}" placeholder="比如：分两包 / 给娃留的"></div>
+    <div class="field"><label>分类</label>
+      <div class="opt-grid">${catNames().map(c=>`<button class="opt${f.cat===c?' on':''}" data-cat="${c}">${catIconOf(c)} ${c}</button>`).join('')}</div>
+    </div>
+    <div class="field" id="subField" style="${subsOfCat(f.cat).length?'':'display:none'}"><label id="subLabel">${subLabelOf(f.cat)}</label>
+      <div class="opt-grid four" id="subGrid">${subsOfCat(f.cat).map(s=>`<button class="opt${(f.sub||'')===s?' on':''}" data-sub="${s}">${subIconOf(s)} ${s}</button>`).join('')}</div>
+      <div class="hint" id="subHint">${subHintOf(f.cat)}</div>
     </div>
   `;
   const acts = it
@@ -7423,6 +7480,7 @@ function switchTab(t){
   window.scrollTo({top:0});
   if(t === 'settings') renderAll._forceSet = true;
   renderAll();
+  afterTabSwitched();
 }
 function onFab(){
   if(state.tab === 'stock') openAddSheet();
