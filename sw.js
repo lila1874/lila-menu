@@ -7,7 +7,7 @@
    发新版时把 VERSION 改一下，旧缓存会在 activate 阶段被清掉
    ========================================================= */
 
-const VERSION = 'lila-v5';
+const VERSION = 'lila-v6';
 const CACHE = 'lila-' + VERSION;
 const SCOPE = self.registration ? self.registration.scope : self.location.href.replace(/sw\.js.*$/, '');
 const INDEX = new URL('index.html', SCOPE).href;
