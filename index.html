@@ -5229,6 +5229,44 @@ async function syncPush(){
   }
 }
 
+/* 进后台瞬时补推：把还在 1.2s 防抖里没发出去的改动立刻推一次。
+   - keepalive：页面被冻结/关闭后浏览器仍会把这一个请求发完
+   - keepalive 有 64KB 上限（带照片时整包会超），超了就退化成普通请求
+   - 正在推送中（syncBusy）就跳过，避免两个请求乱序把旧数据盖上去 */
+function flushPushNow(){
+  if(!syncReady() || suppressPush || syncHold || syncBusy) return 'skip';
+  if(!SYNC.dirty) return 'clean';
+  clearTimeout(pushTimer); pushTimer = null;
+  const ts = new Date().toISOString();
+  let body;
+  try{ body = JSON.stringify([{ id: SYNC.fid, data: packDB(), updated_at: ts }]); }
+  catch(e){ return 'error'; }
+  const opt = {
+    method: 'POST',
+    headers: sHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+    body: body
+  };
+  const size = (typeof utf8Bytes === 'function') ? utf8Bytes(body) : body.length;
+  if(size < 48 * 1024) opt.keepalive = true;      // 小包才值得托付给 keepalive
+  try{
+    fetch(normBase(SYNC.url) + '/rest/v1/family_state?on_conflict=id', opt).then((res)=>{
+      if(res && res.ok){ SYNC.lastSeen = ts; SYNC.dirty = false; saveSyncCfg(); }
+    }).catch(()=>{});
+  }catch(e){ return 'error'; }
+  return 'sent';
+}
+
+/* 立刻把待推改动发走：切后台、切标签、关页面、锁屏都算 */
+function bindBackgroundFlush(){
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.hidden) flushPushNow();
+  });
+  window.addEventListener('pagehide', ()=>{ flushPushNow(); });
+  window.addEventListener('beforeunload', ()=>{ flushPushNow(); });
+  // 手机「最近任务」里被划掉时，部分系统会先发 pagehide；再补一个冻结前兜底
+  document.addEventListener('freeze', ()=>{ flushPushNow(); });
+}
+
 async function syncPull(silent){
   if(!syncReady()){ setSyncState('off'); return 'off'; }
   if(syncBusy) return 'busy';
@@ -5722,6 +5760,7 @@ window.addEventListener('popstate', ()=>{
   if(['stock','menu','cart','settings'].indexOf(h) >= 0 && h !== state.tab) switchTab(h);
 });
 initSync();
+bindBackgroundFlush();   // 切后台/关页面/锁屏前，把待推改动立刻补发一次
 // 后台悄悄补齐离线缩略图：在能联网的设备上补好，同步后其它设备（含手机）也有图
 setTimeout(()=>{ if(typeof shrinkImgTs === 'function') shrinkImgTs(); }, 1200);   // 旧版大副本先降到新规格（纯本地）
 setTimeout(()=>{ if(typeof autoOfflineThumbs === 'function') autoOfflineThumbs(); }, 2500);
