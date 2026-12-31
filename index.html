@@ -197,10 +197,15 @@ input:focus,select:focus,textarea:focus{outline:none;}
 .side-sub .si-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.2px;}
 .side-sub .si-n{font-size:9px;color:var(--ink3);flex:none;}
 .side-sub.on{background:var(--primary-soft);border-left-color:var(--primary);color:var(--primary);font-weight:600;}
-/* 菜单页：窄一点的分类栏 + 紧凑卡片 */
+/* 菜单页：窄一点的分类栏 + 紧凑卡片
+   每个分类行高一点、更好点；用 vh 带上下限，屏幕矮的机器不会挤成一坨，屏幕高也不会空旷 */
 .menu-side{width:78px;}
-.menu-side .side-item{font-size:11.5px;padding:10px 3px;gap:3px;}
-.menu-side .side-item .si-t{overflow:visible;white-space:normal;letter-spacing:-.3px;}
+.menu-side .side-item{font-size:11.5px;padding:clamp(12px,1.6vh,16px) 3px;gap:3px;
+  min-height:clamp(46px,5.8vh,58px);}
+.menu-side .side-item .si-t{overflow:visible;white-space:normal;letter-spacing:-.3px;line-height:1.25;}
+.menu-side .side-sub{padding:clamp(10px,1.3vh,14px) 3px clamp(10px,1.3vh,14px) 8px;
+  min-height:clamp(36px,4.6vh,46px);font-size:11px;}
+.menu-side .side-sub .si-t{white-space:normal;overflow:visible;line-height:1.25;}
 /* 库存侧栏更窄：只留分类名，数量都搬到上面的统计区 */
 #stockSide{width:94px;padding:6px 3px;}
 #stockSide .side-item{padding:10px 5px;font-size:12px;gap:3px;min-height:40px;}
@@ -435,6 +440,48 @@ body.picking .view{padding-bottom:118px;}
 .pchip{padding:2px 8px;border-radius:9px;background:var(--primary-soft);color:var(--primary);
   font-size:11px;font-weight:600;border:1px solid #F6C9B7;}
 .pchip.rchip{background:#F3F0E8;color:#7C6C50;border-color:#E5DDCB;}   /* 配方小按钮：和份量按钮区分开 */
+/* ===== 吃过的（历史） ===== */
+.hist-day{display:flex;align-items:baseline;gap:8px;margin:14px 2px 7px;font-size:12.5px;color:var(--ink2);font-weight:600;}
+.hist-day .hd-sub{font-size:11px;color:var(--ink3);font-weight:400;}
+.hist-card{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:4px 12px;margin-bottom:10px;}
+.hist-row{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-top:1px dashed #F0E8DA;}
+.hist-row:first-child{border-top:none;}
+.hist-row .hc-main{flex:1;min-width:0;}
+.hist-row .hc-t{font-weight:600;font-size:14px;color:var(--ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.hist-row .hc-m{font-size:11px;color:var(--ink2);margin-top:2px;}
+.hist-row .hc-i{font-size:11px;color:var(--ink3);margin-top:3px;line-height:1.5;}
+.hist-row .hc-acts{display:flex;gap:5px;flex:none;padding-top:2px;}
+.hc-b{width:30px;height:30px;border-radius:9px;background:#F6F2EA;color:var(--ink2);font-size:13px;display:grid;
+  place-items:center;border:none;padding:0;}
+.hc-b:active{background:#EFE7D9;}
+.hc-b.del:active{background:var(--red-soft);color:var(--red);}
+.hist-empty{background:#fff;border-radius:var(--r);padding:16px 14px;box-shadow:var(--shadow);font-size:12.5px;color:var(--ink2);line-height:1.7;}
+.compact .hist-empty .cx{display:none;}
+/* ===== 已用膳确认 ===== */
+.eat-box{border:1px solid #EFE7D8;border-radius:14px;padding:10px 11px;margin-bottom:10px;background:#fff;}
+.eat-box > .eat-t{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:8px;}
+.eat-box > .eat-t > span{flex-basis:100%;margin-left:20px;font-size:11px;font-weight:400;color:var(--ink3);line-height:1.45;}
+.eat-box .eat-t .num{width:18px;height:18px;border-radius:50%;background:var(--primary-soft);color:var(--primary);
+  font-size:11px;display:grid;place-items:center;flex:none;}
+.eat-row{display:flex;align-items:center;gap:7px;padding:6px 0;border-top:1px dashed #F2EBDE;}
+.eat-row:first-of-type{border-top:none;}
+.eat-row .er-name{flex:1;min-width:0;font-size:13px;color:var(--ink);}
+.eat-row .er-name em{font-style:normal;font-size:10.5px;color:var(--ink3);margin-left:4px;}
+.eat-row .er-have{font-size:11px;color:var(--ink3);flex:none;min-width:60px;text-align:right;}
+.eat-row input:not([type=checkbox]){width:68px;flex:none;height:34px;padding:0 7px;border:1px solid #E5DDCB;border-radius:9px;
+  font-size:13px;background:#fff;color:var(--ink);text-align:right;box-sizing:border-box;}
+.eat-row input:not([type=checkbox]):disabled{background:#F7F3EC;color:var(--ink3);}
+.eat-row .er-unit{font-size:11px;color:var(--ink3);flex:none;min-width:18px;}
+.eat-row.off{opacity:.45;}
+.eat-ck{width:18px;height:18px;flex:none;accent-color:var(--primary);}
+/* 历史编辑里的食材行：名字/数量/单位都能改 */
+.sheet-body .eat-row input.er-in{flex:1;min-width:0;width:auto;height:34px;padding:0 8px;border:1px solid #E5DDCB;border-radius:9px;
+  font-size:13px;background:#fff;color:var(--ink);box-sizing:border-box;text-align:left;}
+.sheet-body .eat-row input.er-in-q{width:62px;flex:none;text-align:right;}
+.sheet-body .eat-row input.er-in-u{width:52px;flex:none;text-align:center;padding:0 4px;}
+.eat-row .er-del{width:28px;height:28px;flex:none;border-radius:8px;border:none;background:#F6F2EA;color:var(--ink3);
+  font-size:12px;display:grid;place-items:center;padding:0;}
+.eat-row .er-del:active{background:var(--red-soft);color:var(--red);}
 /* 配方选择（计划里换配方） */
 .rcp-pick{display:flex;flex-direction:column;gap:8px;}
 .rcp-pick .rp{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;
@@ -830,7 +877,7 @@ body.in-settings .view{padding-bottom:36px;}
    ========================================================= */
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !/(^|\.)doubao\.link$/.test(location.hostname)) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=2026-12-30.22').then(function (reg) {
+    navigator.serviceWorker.register('./sw.js?v=2026-12-31.2').then(function (reg) {
       // 有新版就让它立刻接管并重载，保证每台设备跑的是同一版页面
       if (reg.update) reg.update();
       reg.addEventListener('updatefound', function () {
@@ -867,7 +914,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/(^|\.)do
 
 /* ---------- 常量 ---------- */
 const STORE_KEY = 'jiacai.db.v1';
-const BUILD = '2026-12-30.22';   // 版本戳：两台设备显示不一样时，先比这个（设置 → 账号管理 → 云端那一行）
+const BUILD = '2026-12-31.2';   // 版本戳：两台设备显示不一样时，先比这个（设置 → 账号管理 → 云端那一行）
 const ITEM_CATS = ['食材','预制菜','零食','酒水饮料'];
 // 食材再细分六类：粮油米面 / 调味料 / 蔬菜豆制品 / 肉禽水产 / 水果 / 干货
 const FOOD_SUBS = ['粮油米面','调味料','蔬菜豆制品','肉禽水产','水果','干货'];
@@ -891,6 +938,16 @@ const STORAGE_OPTS = ['冷藏','冷冻','常温','阴凉干燥'];
 const DRINK_MODES = ['冲泡','常温直饮','冷藏饮用'];
 const DRINK_ICON = { '冲泡':'🫖', '常温直饮':'🥛', '冷藏饮用':'🧊' };
 const DEFAULT_BREW_TEMP = 85;   // 冲泡时的最低水温默认值（℃，可改）
+/* 最低/最高水温写成一段话：只有下限写「≥85℃」，只有上限写「≤95℃」，两头都有就写区间 */
+function brewTxt(it){
+  const lo = (it && it.brewTemp != null && it.brewTemp !== '') ? Number(it.brewTemp) : null;
+  const hi = (it && it.brewTempMax != null && it.brewTempMax !== '') ? Number(it.brewTempMax) : null;
+  const hasLo = isFinite(lo) && lo > 0, hasHi = isFinite(hi) && hi > 0;
+  if(hasLo && hasHi) return `${Math.min(lo,hi)}~${Math.max(lo,hi)}℃`;
+  if(hasLo) return `≥${lo}℃`;
+  if(hasHi) return `≤${hi}℃`;
+  return `≥${DEFAULT_BREW_TEMP}℃`;
+}
 function guessDrinkMode(name, sub){
   const nm = String(name || '');
   if(sub === '茶饮/奶茶' || sub === '咖啡/豆浆') return '冲泡';
@@ -901,7 +958,7 @@ function guessDrinkMode(name, sub){
 }
 function drinkTagHTML(it){
   if(!it || it.cat !== '酒水饮料' || DRINK_MODES.indexOf(it.brew) < 0) return '';
-  const txt = it.brew === '冲泡' ? `冲泡 ≥${it.brewTemp || DEFAULT_BREW_TEMP}℃` : it.brew;
+  const txt = it.brew === '冲泡' ? ('冲泡 ' + brewTxt(it)) : it.brew;
   return `<span class="tag drink">${DRINK_ICON[it.brew] || ''} ${esc(txt)}</span>`;
 }
 const CAT_ICON = {食材:'🥬',预制菜:'🍱',零食:'🍪',酒水饮料:'🥤',饮料:'🥤',荤菜:'🍖',素菜:'🥦',主食:'🍚',凉菜:'🥗',汤羹:'🍲',小吃:'🍢',水果:'🍎',粮油米面:'🍚',调味料:'🧂',干货:'🍄'};
@@ -1269,6 +1326,20 @@ function drinkStockOf(d){
   if(!n) return null;
   return DB.items.find(i=>i.cat==='酒水饮料' && normName(i.name)===n) || null;
 }
+/* 一杯现成饮料折几人份：把配方里的液体（含「水」）加总成 ml，再除以这份配方够几人喝。
+   例：豆浆配方水 800ml、份数 4 → 200ml/人份，库存 500ml 就能顶 2.5 人份。 */
+function drinkMlPerHuman(dish, rcp){
+  const r = rcp || ((typeof dishRecipes === 'function' && dishRecipes(dish)[0]) || null);
+  if(!r) return 0;
+  const sv = recipeServings(r) || 1;
+  let ml = 0;
+  (Array.isArray(r.ings) ? r.ings : []).forEach(ing=>{
+    if(!ing || !ing.name) return;
+    const c = convDemand(ing.name, Number(ing.qty) || 0, ing.unit);
+    if(c && c.dim === 'vol' && c.base > 0) ml += c.base;
+  });
+  return ml > 0 ? ml / sv : 0;
+}
 /* 这道菜现在能不能上桌：食材齐，或者本身是预制（自己标了 / 库存有同名预制菜且还有份数），
    或者这是一款饮料而库存酒水饮料里有货 */
 function dishStatus(d){
@@ -1405,11 +1476,21 @@ function migrateItems(){
     else { delete i.portionSize; delete i.dishId; }
     // 饮用条件：只属于酒水饮料；值不在三选一里、或分类不是饮料，就直接丢掉
     if(i.brew != null){
-      if(i.cat !== '酒水饮料' || DRINK_MODES.indexOf(i.brew) < 0){ delete i.brew; delete i.brewTemp; }
+      if(i.cat !== '酒水饮料' || DRINK_MODES.indexOf(i.brew) < 0){
+        delete i.brew; delete i.brewTemp; delete i.brewTempMax;
+      }
       else if(i.brew === '冲泡'){
         const t = Number(i.brewTemp);
         i.brewTemp = (isFinite(t) && t >= 0 && t <= 100) ? Math.round(t) : DEFAULT_BREW_TEMP;
-      }else if(i.brewTemp != null) delete i.brewTemp;
+        // 最高水温可以不填；填了就收拾到 0~100，且不能比最低的小
+        if(i.brewTempMax != null && i.brewTempMax !== ''){
+          const m = Number(i.brewTempMax);
+          if(isFinite(m) && m > 0 && m <= 100){
+            i.brewTempMax = Math.round(m);
+            if(i.brewTempMax < i.brewTemp) { const sw = i.brewTemp; i.brewTemp = i.brewTempMax; i.brewTempMax = sw; }
+          }else delete i.brewTempMax;
+        }else delete i.brewTempMax;
+      }else{ delete i.brewTemp; delete i.brewTempMax; }
     }
   });
   linkPremadeToDishes();
@@ -1500,6 +1581,35 @@ function migratePlan(){
   }));
 }
 
+/* ---------- 吃过的（历史记录） ----------
+   一条记录 = 某天某餐吃了什么：名字、几份、用了哪些食材（扣了多少）、备注。
+   日期不限在过去；可以补记、改、删，零食饮料这种没配方的就手填名字和数量。 */
+const HIST_MEALS = [['breakfast','早餐','🌅'],['lunch','午餐','☀️'],['dinner','晚餐','🌙'],['snack','加餐','🍪']];
+const HIST_MEAL_META = {};
+HIST_MEALS.forEach(([k,n,i])=>{ HIST_MEAL_META[k] = { name:n, icon:i }; });
+function histMealName(m){ return (HIST_MEAL_META[m] || {}).name || '加餐'; }
+function histMealIcon(m){ return (HIST_MEAL_META[m] || {}).icon || '🍽'; }
+function migrateHistory(){
+  if(!DB) return;
+  if(!Array.isArray(DB.history)) DB.history = [];
+  DB.history = DB.history.filter(x=>x && typeof x === 'object' && String(x.name || '').trim()).map(x=>({
+    id: String(x.id || uid()),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(String(x.date || '')) ? String(x.date) : dateKeyOf(todayDate()),
+    meal: HIST_MEAL_META[x.meal] ? x.meal : 'dinner',
+    name: String(x.name).trim(),
+    dishId: String(x.dishId || ''),
+    recipe: String(x.recipe || '').trim(),
+    portion: normPortion(x.portion),
+    items: (Array.isArray(x.items) ? x.items : []).filter(i=>i && String(i.name || '').trim()).map(i=>({
+      name: String(i.name).trim(),
+      qty: Math.round((Number(i.qty) || 0) * 100) / 100,
+      unit: String(i.unit || '').trim()
+    })).slice(0, 40),
+    note: String(x.note || '').trim().slice(0, 200),
+    at: Number(x.at) || 0
+  })).slice(0, 600);
+}
+
 let DB = null;
 function load(){
   try{
@@ -1512,19 +1622,22 @@ function load(){
       o.plan = (o.plan && typeof o.plan === 'object') ? o.plan : {};
       o.shopExtra = Array.isArray(o.shopExtra)?o.shopExtra:[];
       o.shopGot = Array.isArray(o.shopGot)?o.shopGot:[];
+      o.history = Array.isArray(o.history)?o.history:[];
       if(typeof o.warnDays !== 'number') o.warnDays = 3;
       o.prefs = normPrefs(o.prefs);
       DB = o;
       migrateItems();
       migrateDishes();
       migratePlan();
+      migrateHistory();
       return;
     }
   }catch(e){ console.warn('读取本地数据失败', e); }
   DB = seedData();
-  DB.plan = {}; DB.shopExtra = []; DB.shopGot = [];
+  DB.plan = {}; DB.shopExtra = []; DB.shopGot = []; DB.history = [];
   DB._editedAt = 0;          // 示例数据不算"真人修改"，首次连云端时不会被误上传
   migratePlan();
+  migrateHistory();
   save(false);
 }
 let _saveTimer = null;
@@ -1614,6 +1727,7 @@ function snapFromDB(){
   return {
     items: DB.items, dishes: DB.dishes, cart: DB.cart, cats: catsList(),
     plan: DB.plan || {}, shopExtra: DB.shopExtra || [], shopGot: DB.shopGot || [],
+    history: DB.history || [],
     _editedAt: DB._editedAt || 0,
     seen: SYNC.lastSeen || '', dirty: !!SYNC.dirty
   };
@@ -1625,9 +1739,11 @@ function applySnap(s){
   DB.plan = (s.plan && typeof s.plan === 'object') ? s.plan : {};
   DB.shopExtra = Array.isArray(s.shopExtra) ? s.shopExtra : [];
   DB.shopGot = Array.isArray(s.shopGot) ? s.shopGot : [];
+  DB.history = Array.isArray(s.history) ? s.history : [];
   DB.cats = Array.isArray(s.cats) ? s.cats : DB.cats;
   DB._editedAt = s._editedAt || 0;
   migratePlan();
+  migrateHistory();
   migrateItems();
   migrateDishes();
   mirrorPrefs();
@@ -1835,6 +1951,7 @@ async function doBindFamily(){
     famCache[fid] = {
       items: row.data.items || [], dishes: row.data.dishes || [], cart: row.data.cart || [],
       plan: row.data.plan || {}, shopExtra: row.data.shopExtra || [], shopGot: row.data.shopGot || [],
+      history: Array.isArray(row.data.history) ? row.data.history : [],
       cats: Array.isArray(row.data.cats) ? row.data.cats : DB.cats,
       _editedAt: row.data._editedAt || 0, seen: row.updated_at || '', dirty: false
     };
@@ -2039,6 +2156,7 @@ async function signupAccount(){
     famCache[fid] = {
       items: fd.items || [], dishes: fd.dishes || [], cart: fd.cart || [],
       plan: fd.plan || {}, shopExtra: fd.shopExtra || [], shopGot: fd.shopGot || [],
+      history: Array.isArray(fd.history) ? fd.history : [],
       _editedAt: fd._editedAt || 0, seen: frow.updated_at || '', dirty: false
     };
     saveFamCache();
@@ -2253,6 +2371,7 @@ const state = {
   menuSearch:'',        // 菜单搜索词：和当前分类叠加（分类内搜索）
   recMode:'stock',      // 推荐口径：stock=优先消耗库存 / random=随机
   planDay:'',           // 计划页当前看的是哪一天（YYYY-MM-DD）
+  planView:'today',     // 计划页看的是「计划」还是「吃过的」历史
   planMealAdd:'',       // 上次加菜选的餐次，下次默认沿用
   pick:{ on:false, dayKey:'', meal:'', ids:[] },   // 挑菜模式：从计划某餐进菜单攒菜
   selMode:false,        // 库存批量删除模式
@@ -2567,7 +2686,6 @@ function renderStock(){
       side += item(c, `${catIconOf(c)} ${esc(c)}`, state.stockCat===c);
     }
   });
-  side += `<div class="side-mgr" onclick="openCatMgr()">⚙️ 分类管理</div>`;
   $('#stockSide').innerHTML = side;
 
   // 批量删除工具栏
@@ -3204,27 +3322,43 @@ function planRowHTML(dayKey, meal, e){
       rcpChip = `<button class="pchip rchip" onclick="openRecipePick('${dayKey}','${meal}','${esc(String(e.id))}')">🧾 ${esc(cur0.name)}</button>`;
     }
     meta = esc(info.d.cat) + ' · ' + (info.d.time || 0) + ' 分钟';
+    let pmTake0 = 0, dkTake0 = 0;
     if(acc){
+      pmTake0 = Math.max(0, (Number(acc.take) || 0) - (Number(acc.dkTake) || 0));
+      dkTake0 = Math.max(0, Number(acc.dkTake) || 0);
       meta += ' · 需 ' + round(acc.humans) + ' 人份';
-      if(acc.take > 0 && acc.cook > 0) meta += ' · 已预制 ' + round(acc.take);
+      if(dkTake0 > 0 && acc.cook > 0) meta += ' · 库存里有 ' + round(dkTake0);
+      if(pmTake0 > 0 && acc.cook > 0) meta += ' · 已预制 ' + round(pmTake0);
       // 「要开火现做」的那部分用橙色拎出来，一眼看得出今天得下厨
       if(acc.cook > 0) meta += ' · <span style="color:#C9702C;font-weight:600">现做 ' + round(acc.cook) + '</span>';
     }
     if(acc && !acc.ok) lack = `<div class="lack2">缺 ${acc.short.map(esc).join('、')}</div>`;
-    else if(acc && acc.take >= acc.humans && acc.take > 0) lack = `<div class="cmeta" style="color:var(--green)">已预制</div>`;
+    else if(acc && acc.take >= acc.humans && acc.take > 0) lack = `<div class="cmeta" style="color:var(--green)">${dkTake0 > 0 && !(pmTake0 > 0) ? '库存里有' : '已预制'}</div>`;
   }
   return `<div class="plan-row">${pic}
     <div class="cbody">
       <div class="cname">${esc(info.name)}
         <button class="pchip" onclick="openPortionEdit('${dayKey}','${meal}','${esc(String(e.id))}')">${portionTxt(info.portion)}</button>${rcpChip}
+        <button class="pchip eat" onclick="openEatenConfirm('${dayKey}','${meal}','${esc(String(e.id))}')">🍽 已用膳</button>
       </div>
       <div class="cmeta">${meta}</div>${lack}
     </div>${xBtn}</div>`;
 }
 
+/* 计划 / 吃过的 切换 */
+function setPlanView(v){ state.planView = (v === 'history') ? 'history' : 'today'; renderPlan(); }
+
 function renderPlan(){
   const box = $('#planBody');
   if(!box) return;
+  const seg = `<div class="rec-mode" style="margin:0 0 11px">
+      <button class="${state.planView === 'history' ? '' : 'on'}" onclick="setPlanView('today')">📅 计划</button>
+      <button class="${state.planView === 'history' ? 'on' : ''}" onclick="setPlanView('history')">📖 吃过的</button>
+    </div>`;
+  if(state.planView === 'history'){
+    box.innerHTML = seg + historyBodyHTML();
+    return;
+  }
   _LEDGER = ledgerNow();
   const days = planDayList();
   const keys = days.map(d=>d.key);
@@ -3233,7 +3367,7 @@ function renderPlan(){
   const dd = planDayOf(cur);
   const weekTotal = PLAN_MEALS.reduce((s,[m])=>s + (dd[m] || []).length, 0);
 
-  let html = `<div class="plan-days">${days.map(d=>{
+  let html = seg + `<div class="plan-days">${days.map(d=>{
     const n = planCount(d.key);
     return `<button class="pday${d.key === cur ? ' on' : ''}" onclick="setPlanDay('${d.key}')">
       <b>${esc(d.label)}</b><span>${esc(d.md)}</span>${n ? `<i class="pdnum">${n}</i>` : ''}</button>`;
@@ -3272,6 +3406,492 @@ function renderPlan(){
 }
 
 function setRecMode(m){ state.recMode = m; renderPlan(); }
+
+/* ============================================================
+   「吃过的」历史 + 「已用膳」三段确认
+   ============================================================ */
+
+/* 把配方要的量换算成「库存自己用的单位」再扣；单位对不上返回 null，不硬扣 */
+function cutAmountInItemUnit(name, qty, unit, it){
+  if(!it) return null;
+  const dem = convDemand(name, Number(qty) || 0, unit);
+  const dim = dimOf(it.unit);
+  if(dim === 'mass' || dim === 'vol'){
+    if(dem.dim !== dim) return null;
+    const per = toBase(1, it.unit);
+    if(!(per > 0)) return null;
+    return dem.base / per;
+  }
+  if(dem.dim === dim) return dem.base;                  // 同一种计数单位（个/袋/根…）
+  if(dem.dim === 'mass'){                               // 配方按克写、库存按根/个记
+    const g = Number(it.pieceGram) > 0 ? Number(it.pieceGram) : pieceGramOf(it.name, it.unit);
+    if(g > 0) return dem.base / g;
+  }
+  return null;
+}
+/* 真的从库存里扣掉；扣不动就报原因，绝不假装扣了 */
+function cutStock(name, qty, unit){
+  const it = findStockItem(name);
+  if(!it) return { ok:false, why:'noitem' };
+  const cut = cutAmountInItemUnit(name, qty, unit, it);
+  if(cut == null || !(cut > 0)) return { ok:false, why:'unit', it:it };
+  const before = Number(it.qty) || 0;
+  const after = Math.max(0, Math.round((before - cut) * 100) / 100);
+  it.qty = after;
+  return { ok:true, it:it, name:it.name, before:before, after:after, unit:it.unit || '', cut:Math.round(cut * 100) / 100 };
+}
+function histDefaultMeal(){
+  const h = new Date().getHours();
+  if(h < 10) return 'breakfast';
+  if(h < 15) return 'lunch';
+  if(h < 21) return 'dinner';
+  return 'snack';
+}
+function historySorted(){
+  return (DB.history || []).slice().sort((a,b)=> a.date === b.date ? (Number(b.at) || 0) - (Number(a.at) || 0) : (a.date < b.date ? 1 : -1));
+}
+function histDateLabel(dk){
+  const d = new Date(String(dk) + 'T00:00:00');
+  if(isNaN(d.getTime())) return String(dk);
+  const wd = ['周日','周一','周二','周三','周四','周五','周六'][d.getDay()] || '';
+  const tk = todayKey();
+  const yk = dateKeyOf(new Date(todayDate().getTime() - 86400000));
+  const rel = dk === tk ? '今天 · ' : (dk === yk ? '昨天 · ' : '');
+  return rel + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + wd;
+}
+function histRowHTML(h){
+  const its = (h.items || []).map(i=> esc(i.name) + ' ' + round(i.qty) + esc(i.unit)).join('、');
+  return `<div class="hist-row">
+      <div class="hc-main">
+        <div class="hc-t">${esc(h.name)}<span class="pchip">${portionTxt(h.portion)}</span></div>
+        <div class="hc-m">${histMealIcon(h.meal)} ${esc(histMealName(h.meal))}${h.recipe ? ' · ' + esc(h.recipe) : ''}${(h.items || []).length ? ' · ' + (h.items || []).length + ' 样食材' : ''}</div>
+        ${its ? `<div class="hc-i">${its}</div>` : ''}
+        ${h.note ? `<div class="hc-i">备注：${esc(h.note)}</div>` : ''}
+      </div>
+      <div class="hc-acts">
+        <button class="hc-b" onclick="openHistoryForm('${esc(h.id)}')">✏️</button>
+        <button class="hc-b del" onclick="dropHistory('${esc(h.id)}')">✕</button>
+      </div>
+    </div>`;
+}
+function historyBodyHTML(){
+  const list = historySorted();
+  let html = `<div class="btn-line" style="margin:0 0 11px">
+      <button class="btn small ghost" onclick="openHistoryForm('')">＋ 记一顿</button>
+    </div>`;
+  if(!list.length){
+    return html + `<div class="hist-empty">还没有记录。<span class="cx">在计划里吃完了点卡片上的「🍽 已用膳」，会先让你确认：<b>扣了多少食材 → 吃了几人份 → 预制菜还剩几份</b>，确认后才落一条记录。<br>零食、饮料、在外面吃的，用上面「＋ 记一顿」手填。</span></div>`;
+  }
+  const groups = [];
+  list.forEach(h=>{
+    const g = groups[groups.length - 1];
+    if(g && g.date === h.date) g.rows.push(h);
+    else groups.push({ date:h.date, rows:[h] });
+  });
+  groups.forEach(g=>{
+    html += `<div class="hist-day">${esc(histDateLabel(g.date))}<span class="hd-sub">${g.rows.length} 顿</span></div>
+      <div class="hist-card">${g.rows.map(histRowHTML).join('')}</div>`;
+  });
+  return html;
+}
+function dropHistory(id){
+  const h = (DB.history || []).find(x=>x.id === id);
+  if(!h) return;
+  if(!confirm('删掉「' + h.name + '」这条记录？已经扣掉的库存不会退回来。')) return;
+  DB.history = (DB.history || []).filter(x=>x.id !== id);
+  saveNow(); renderPlan(); toast('记录删了');
+}
+
+/* 手记 / 改一条历史：零食饮料、在外面吃的也走这里 */
+function openHistoryForm(id){
+  const old = id ? (DB.history || []).find(x=>x.id === id) : null;
+  const h = old ? JSON.parse(JSON.stringify(old)) : {
+    date: todayKey(), meal: histDefaultMeal(), name: '', dishId: '', recipe: '', portion: 1, items: [], note: ''
+  };
+  let meal = HIST_MEAL_META[h.meal] ? h.meal : histDefaultMeal();
+  let dishId = h.dishId || '';
+  let rcpName = h.recipe || '';
+  let rows = (h.items || []).map(x=>({ name:x.name, qty:x.qty, unit:x.unit }));
+  let fromDish = false;
+
+  const catList = [];
+  (DB.dishes || []).forEach(d=>{ if(catList.indexOf(d.cat) < 0) catList.push(d.cat); });
+  const dishOpts = `<option value="">手填（零食 / 饮料 / 在外面吃的）</option>` + catList.map(cat=>{
+    const ds = (DB.dishes || []).filter(d=>d.cat === cat);
+    if(!ds.length) return '';
+    return `<optgroup label="${esc(cat)}">` + ds.map(d=>`<option value="${esc(d.id)}"${dishId === d.id ? ' selected' : ''}>${esc(d.name)}</option>`).join('') + '</optgroup>';
+  }).join('');
+
+  const rowsHTML = ()=> rows.length ? rows.map((r,i)=>`<div class="eat-row" data-hi="${i}">
+        <input class="er-in" type="text" data-hk="name" value="${esc(r.name)}" placeholder="食材 / 东西名">
+        <input class="er-in er-in-q" type="number" step="any" min="0" data-hk="qty" value="${r.qty == null ? '' : r.qty}">
+        <input class="er-in er-in-u" type="text" data-hk="unit" value="${esc(r.unit)}" placeholder="单位">
+        <button type="button" class="er-del" data-hdel="${i}">✕</button>
+      </div>`).join('') : `<div class="hint" style="margin:0">没有食材也行（比如零食、外卖）。</div>`;
+
+  const body = `
+    <div class="field"><label>哪天</label><input id="h_date" type="date" value="${esc(h.date)}"></div>
+    <div class="field"><label>哪一餐</label>
+      <div class="unit-chips" id="h_meals">${HIST_MEALS.map(([m,nm,ic])=>`<button type="button" class="uchip${m === meal ? ' on' : ''}" data-m="${m}">${ic} ${nm}</button>`).join('')}</div>
+    </div>
+    <div class="field"><label>吃了什么</label><input id="h_name" type="text" value="${esc(h.name)}" placeholder="番茄炒蛋 / 一包薯片 / 一杯奶茶"></div>
+    <div class="field"><label>几份（人份）</label><input id="h_portion" type="number" min="0.5" step="0.5" value="${h.portion}"></div>
+    <div class="field"><label>从菜单里选（可选，选了自动带出食材）</label>
+      <select id="h_dish">${dishOpts}</select>
+      <div id="h_rcpBox" style="margin-top:9px;display:none">
+        <div class="hint" style="margin:0 0 6px">用哪个配方</div>
+        <div class="unit-chips" id="h_rcp"></div>
+      </div>
+    </div>
+    <div class="field"><label>用了哪些食材</label>
+      <div id="h_items">${rowsHTML()}</div>
+      <div style="height:9px"></div>
+      <button type="button" class="btn small ghost" id="h_addrow">＋ 加一样</button>
+    </div>
+    <div class="field"><label>顺手扣库存</label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)">
+        <input id="h_deduct" type="checkbox" class="eat-ck" checked>按上面的数量从库存里扣掉
+      </label>
+      <div class="hint" id="h_deductHint" style="margin:7px 0 0"></div>
+    </div>
+    <div class="field"><label>备注（可选）</label><input id="h_note" type="text" value="${esc(h.note)}" placeholder="谁吃的、好不好吃"></div>`;
+
+  const syncRcpChips = (mask)=>{
+    const d = (DB.dishes || []).find(x=>x.id === dishId);
+    const recs = d ? dishRecipes(d) : [];
+    const box = mask.querySelector('#h_rcpBox');
+    const wrap = mask.querySelector('#h_rcp');
+    if(recs.length > 1){
+      box.style.display = '';
+      if(!rcsPickOk(recs)) rcpName = recs[0].name;
+      wrap.innerHTML = recs.map(r=>`<button type="button" class="uchip${r.name === rcpName ? ' on' : ''}" data-r="${esc(r.name)}">${esc(r.name)} · ${round(recipeServings(r))} 人份</button>`).join('');
+    }else{
+      box.style.display = 'none';
+      rcpName = recs.length ? recs[0].name : '';
+    }
+    return recs;
+  };
+  function rcsPickOk(recs){ return !!recs.find(r=>r.name === rcpName); }
+
+  const syncHint = (mask)=>{
+    if(!rows.length){ mask.querySelector('#h_deductHint').textContent = '没有食材，就不动库存。'; return; }
+    let canN = 0;
+    rows.forEach(r=>{ if(Number(r.qty) > 0 && cutAmountInItemUnit(r.name, Number(r.qty) || 0, r.unit, findStockItem(r.name)) != null) canN++; });
+    mask.querySelector('#h_deductHint').textContent = canN ? `${canN} 样能在库存里对上并扣掉，其余只记账。` : '这些名字在库存里对不上单位，只会记账、不动库存。';
+  };
+  const rerenderRows = (mask)=>{
+    mask.querySelector('#h_items').innerHTML = rowsHTML();
+    syncHint(mask);
+  };
+  const fillFromDish = (mask, rescale)=>{
+    const d = (DB.dishes || []).find(x=>x.id === dishId);
+    if(!d){ fromDish = false; return; }
+    const recs = syncRcpChips(mask);
+    const r = recs.find(x=>x.name === rcpName) || recs[0];
+    const nm = mask.querySelector('#h_name');
+    if(!nm.value.trim() || fromDish) nm.value = d.name;
+    if(rescale && r && Array.isArray(r.ings)){
+      const per = normPortion(mask.querySelector('#h_portion').value);
+      const sv = recipeServings(r);
+      rows = r.ings.filter(i=>i && i.name && !isWaterIng(i.name)).map(i=>({
+        name: i.name,
+        qty: Math.round((Number(i.qty) || 0) * per / sv * 100) / 100,
+        unit: i.unit || 'g'
+      }));
+    }
+    fromDish = true;
+    rerenderRows(mask);
+  };
+
+  openSheet(old ? '改这一条' : '记一顿', body, [
+    ...(old ? [{ label:'删除这条', cls:'ghost', onClick:()=>{ closeSheet(); dropHistory(old.id); } }] : []),
+    { label:'取消', cls:'ghost', onClick:()=>closeSheet() },
+    { label:'保存', onClick:(mask)=>{
+        const nm = (mask.querySelector('#h_name').value || '').trim();
+        if(!nm){ toast('写一下吃了什么'); return; }
+        const dk = /^\d{4}-\d{2}-\d{2}$/.test(mask.querySelector('#h_date').value) ? mask.querySelector('#h_date').value : todayKey();
+        const portion = normPortion(mask.querySelector('#h_portion').value);
+        const note = (mask.querySelector('#h_note').value || '').trim().slice(0, 200);
+        const items = rows.filter(r=>String(r.name || '').trim()).map(r=>({
+          name: String(r.name).trim(), qty: Math.max(0, Number(r.qty) || 0), unit: String(r.unit || '').trim()
+        })).slice(0, 40);
+        let cutN = 0;
+        if(mask.querySelector('#h_deduct').checked){
+          items.forEach(it=>{ if(it.qty > 0 && cutStock(it.name, it.qty, it.unit).ok) cutN++; });
+        }
+        const rec = {
+          id: old ? old.id : uid(), date: dk, meal: meal, name: nm,
+          dishId: dishId || '', recipe: rcpName || '', portion: portion,
+          items: items, note: note, at: old ? (Number(old.at) || Date.now()) : Date.now()
+        };
+        if(old) DB.history = (DB.history || []).map(x=>x.id === old.id ? rec : x);
+        else DB.history = [rec].concat(DB.history || []);
+        saveNow(); closeSheet(); renderAll();
+        toast(old ? '记录改好了' + (cutN ? '，库存按新数量又扣了 ' + cutN + ' 样' : '') : '记下了' + (cutN ? '，库存扣了 ' + cutN + ' 样' : ''));
+      } }
+  ], {
+    onMount:(mask)=>{
+      mask.querySelector('#h_meals').addEventListener('click', ev=>{
+        const b = ev.target.closest('[data-m]');
+        if(!b) return;
+        meal = b.getAttribute('data-m');
+        [...mask.querySelectorAll('#h_meals .uchip')].forEach(x=>x.classList.toggle('on', x === b));
+      });
+      mask.querySelector('#h_dish').addEventListener('change', ev=>{
+        dishId = ev.target.value;
+        fillFromDish(mask, true);
+      });
+      mask.querySelector('#h_rcp').addEventListener('click', ev=>{
+        const b = ev.target.closest('[data-r]');
+        if(!b) return;
+        rcpName = b.getAttribute('data-r');
+        fillFromDish(mask, true);
+      });
+      mask.querySelector('#h_items').addEventListener('input', ev=>{
+        const inp = ev.target.closest('[data-hk]');
+        if(!inp) return;
+        const rowEl = inp.closest('[data-hi]');
+        const i = +rowEl.getAttribute('data-hi');
+        if(!rows[i]) return;
+        rows[i][inp.getAttribute('data-hk')] = inp.getAttribute('data-hk') === 'qty' ? (inp.value === '' ? '' : Number(inp.value)) : inp.value;
+        fromDish = false;
+        syncHint(mask);
+      });
+      mask.querySelector('#h_items').addEventListener('click', ev=>{
+        const b = ev.target.closest('[data-hdel]');
+        if(!b) return;
+        rows.splice(+b.getAttribute('data-hdel'), 1);
+        fromDish = false;
+        rerenderRows(mask);
+      });
+      mask.querySelector('#h_addrow').addEventListener('click', ()=>{
+        rows.push({ name:'', qty:'', unit:'' });
+        fromDish = false;
+        rerenderRows(mask);
+      });
+      mask.querySelector('#h_portion').addEventListener('change', ()=>{
+        if(fromDish) fillFromDish(mask, true);
+      });
+      if(dishId) fillFromDish(mask, false);
+      syncHint(mask);
+    }
+  });
+}
+
+/* 计划条目点「已用膳」：先确认扣多少食材 → 再确认吃了几人份 → 最后确认预制菜剩几份 */
+function openEatenConfirm(dayKey, meal, id){
+  const e = (planDayOf(dayKey)[meal] || []).find(x=>String(x.id) === String(id));
+  if(!e){ toast('这条计划已经不在了'); return; }
+  const info = planEntryInfo(e);
+  if(!info){ toast('这道菜已经找不到了'); return; }
+  const L = ledgerNow();
+  const acc = (L.entries && L.entries[dayKey + '|' + meal + '|' + String(id)]) || null;
+  const planned = normPortion(info.portion);
+  const takePlanned = acc ? Math.min(Number(acc.take) || 0, planned) : 0;
+
+  let rcp = null;
+  if(info.kind === 'dish'){
+    rcp = (info.recipe && recipeByName(info.d, info.recipe)) || ((pickRecipe(info.d) || {}).recipe) || dishRecipes(info.d)[0] || null;
+  }
+  const sv = rcp ? recipeServings(rcp) : 1;
+  const ings = (info.kind === 'dish' && rcp && Array.isArray(rcp.ings)) ? rcp.ings : [];
+
+  const rows = [];
+  ings.forEach(ing=>{
+    if(!ing || !ing.name || isWaterIng(ing.name)) return;
+    rows.push({
+      name: ing.name,
+      per: (Number(ing.qty) || 0) / sv,
+      baseUnit: ing.unit || 'g',
+      alt: Math.abs(parseInt(ing.alt, 10)) || 0,
+      hit: findStockItem(ing.name),
+      on: true
+    });
+  });
+  const altGroups = {};
+  rows.forEach((r,i)=>{ if(r.alt){ (altGroups[r.alt] = altGroups[r.alt] || []).push(i); } });
+  Object.keys(altGroups).forEach(k=>{
+    const idxs = altGroups[k];
+    let pick = idxs.filter(i=>rows[i].hit)[0];
+    if(pick == null) pick = idxs[0];
+    idxs.forEach(i=>{ rows[i].on = (i === pick); });
+  });
+  rows.forEach(r=>{ if(!r.alt && !r.hit) r.on = false; });
+
+  /* 这餐会动到的预制菜：条目本身是预制菜，就它自己；是菜品就找软关联的那几袋 */
+  const preRows = [];
+  if(info.kind === 'premade'){
+    preRows.push({ it: info.it, take: Math.min(takePlanned || planned, humansOfItem(info.it)), touched:false });
+  }else{
+    let rest = takePlanned;
+    if(rest > 0){
+      try{
+        premadeCands(buildSupply().pre, info.d).forEach(x=>{
+          if(rest <= 0) return;
+          const cap = humansOfItem(x.item);
+          const t = Math.min(cap, rest);
+          if(t > 0){ rest -= t; preRows.push({ it:x.item, take:t, touched:false }); }
+        });
+      }catch(err){}
+    }
+  }
+
+  /* 这餐会从「现成饮料」里顶掉多少：确认后按剩余毫升回写那条库存 */
+  const drinkRows = [];
+  if(info.kind === 'dish' && acc && acc.drinkItemId && Number(acc.drinkMlPer) > 0){
+    const it = DB.items.find(x=>String(x.id) === String(acc.drinkItemId));
+    if(it) drinkRows.push({ it:it, mlPer:Number(acc.drinkMlPer), take:Math.min(Number(acc.dkTake) || 0, planned) });
+  }
+
+  let eaten = planned;
+  const cookHumans = ()=> Math.max(0, eaten - takePlanned);
+  const rowCalc = (r)=>{
+    const need = (Number(r.per) || 0) * cookHumans();
+    let unit = r.baseUnit, val = Math.round(need * 100) / 100, can = false;
+    if(r.hit){
+      const c = cutAmountInItemUnit(r.name, need, r.baseUnit, r.hit);
+      if(c != null){ unit = r.hit.unit || r.baseUnit; val = Math.round(c * 100) / 100; can = true; }
+    }
+    return { val:val, unit:unit, can:can, need:need, have: r.hit ? (round(Number(r.hit.qty) || 0) + (r.hit.unit || '')) : '' };
+  };
+  const preRemain = (p)=> Math.max(0, Math.round((humansOfItem(p.it) - Math.min(p.take, eaten)) * 100) / 100);
+
+  const rowsHTML = ()=> rows.length ? rows.map((r,i)=>{
+    const v = rowCalc(r);
+    return `<div class="eat-row${r.on ? '' : ' off'}" data-i="${i}">
+        <input type="checkbox" class="eat-ck" data-ck="${i}"${r.on ? ' checked' : ''}>
+        <div class="er-name">${esc(r.name)}${r.alt ? '<em>和同组任选其一</em>' : ''}</div>
+        <div class="er-have">${v.can ? '现有 ' + v.have : (r.hit ? '单位不符' : '库存没有')}</div>
+        <input type="number" step="any" min="0" data-q="${i}" value="${v.val}">
+        <div class="er-unit">${esc(v.unit)}</div>
+      </div>`;
+  }).join('') : `<div class="hint" style="margin:0">这餐不需要动食材（全靠预制菜，或这道菜不用料）。</div>`;
+
+  const preHTML = ()=> preRows.length ? preRows.map((p,i)=>`<div class="eat-row" data-pre-row="${i}">
+      <div class="er-name">${esc(p.it.name)}<em>每袋 ${round(portionSizeOf(p.it))} 人份</em></div>
+      <div class="er-have">现有 ${round(humansOfItem(p.it))} 人份</div>
+      <input type="number" step="any" min="0" data-pre="${i}" value="${preRemain(p)}">
+      <div class="er-unit">人份</div>
+    </div>`).join('') : '';
+
+  const drinkLeftOf = (d)=> Math.max(0, Math.round((convSupply(d.it).base - Math.min(d.take, eaten) * d.mlPer) * 100) / 100);
+  const drinkHTML = ()=> drinkRows.length ? drinkRows.map((d,i)=>`<div class="eat-row" data-drink-row="${i}">
+      <div class="er-name">${esc(d.it.name)}<em>1 人份 ≈ ${round(d.mlPer)}ml</em></div>
+      <div class="er-have">现有 ${round(convSupply(d.it).base)}ml</div>
+      <input type="number" step="any" min="0" data-dr="${i}" value="${drinkLeftOf(d)}">
+      <div class="er-unit">ml</div>
+    </div>`).join('') : '';
+
+  const step3Title = (preRows.length && drinkRows.length) ? '预制菜和饮料还剩多少'
+                    : (drinkRows.length ? '现成饮料还剩多少' : '预制菜还剩几人份');
+  const step3Hint  = (preRows.length && drinkRows.length) ? '确认后按这个数改库存里那几袋 / 那瓶'
+                    : (drinkRows.length ? '确认后按这个数改库存里那瓶' : '确认后按这个数改库存里那几袋');
+
+  const body = `
+    <div class="eat-box">
+      <div class="eat-t"><b>1.</b> 这餐用掉多少食材<span>勾着的按这个数量改库存，没勾的只记进这餐</span></div>
+      ${rowsHTML()}
+    </div>
+    <div class="eat-box">
+      <div class="eat-t"><b>2.</b> 这餐吃了几人份<span>用来生成「吃过的」那条记录</span></div>
+      <div class="eat-row" style="padding-left:2px">
+        <div class="er-name">实际吃掉<em>计划里写的是 ${portionTxt(planned)}</em></div>
+        <div class="er-have"></div>
+        <input type="number" step="0.5" min="0.5" id="et_portion" value="${planned}">
+        <div class="er-unit">人份</div>
+      </div>
+    </div>
+    <div class="eat-box">
+      <div class="eat-t"><b>3.</b> ${step3Title}<span>${step3Hint}</span></div>
+      ${preHTML()}${drinkHTML()}
+      ${(!preRows.length && !drinkRows.length) ? '<div class="hint" style="margin:0">这餐不涉及预制菜，最后一步不用填。</div>' : ''}
+    </div>
+    <div class="hint" style="margin:2px 2px 0">确认后这条会从「计划」里移走，落进「📖 吃过的」。</div>`;
+
+  openSheet('🍽 已用膳 · ' + info.name, body, [
+    { label:'先不记', cls:'ghost', onClick:()=>closeSheet() },
+    { label:'确认用膳', onClick:(mask)=>{
+        const nEat = normPortion(mask.querySelector('#et_portion').value);
+        const recorded = [];
+        let cutN = 0, failN = 0;
+        rows.forEach((r,i)=>{
+          const inp = mask.querySelector('[data-q="' + i + '"]');
+          const q = Number(inp && inp.value);
+          if(!(q > 0)) return;
+          const convOk = r.hit && cutAmountInItemUnit(r.name, 1, r.baseUnit, r.hit) != null;
+          const unit = convOk ? (r.hit.unit || r.baseUnit) : r.baseUnit;
+          if(!r.on){                          // 没勾＝这餐确实用了，但不动库存
+            recorded.push({ name:r.name, qty:Math.round(q * 100) / 100, unit:unit });
+            return;
+          }
+          const res = cutStock(r.name, q, unit);
+          if(res.ok){ cutN++; recorded.push({ name:res.name, qty:res.cut, unit:res.unit }); }
+          else { failN++; recorded.push({ name:r.name, qty:Math.round(q * 100) / 100, unit:unit }); }
+        });
+        preRows.forEach((p,idx)=>{
+          const inp = mask.querySelector('[data-pre="' + idx + '"]');
+          const v = Number(inp && inp.value);
+          if(!isFinite(v)) return;
+          p.it.qty = Math.max(0, Math.round((v / portionSizeOf(p.it)) * 100) / 100);
+        });
+        drinkRows.forEach((d,idx)=>{
+          const inp = mask.querySelector('[data-dr="' + idx + '"]');
+          const v = Number(inp && inp.value);
+          if(!isFinite(v)) return;
+          d.it.qty = Math.max(0, Math.round(fromDim(v, d.it.unit) * 100) / 100);
+        });
+        const rec = {
+          id: uid(), date: dayKey, meal: meal, name: info.name,
+          dishId: info.kind === 'dish' ? info.d.id : '',
+          recipe: rcp ? rcp.name : '',
+          portion: nEat, items: recorded, note: '', at: Date.now()
+        };
+        DB.history = [rec].concat(DB.history || []);
+        setPlanMeal(dayKey, meal, (planDayOf(dayKey)[meal] || []).filter(x=>String(x.id) !== String(id)));
+        saveNow(); renderAll(); closeSheet();
+        toast('记进「吃过的」了' + (cutN ? '，扣了 ' + cutN + ' 样食材' : '') + (failN ? '，' + failN + ' 样库存对不上只记账' : '') + (preRows.length ? '，预制菜剩余也改了' : '') + (drinkRows.length ? '，饮料剩余也改了' : ''));
+      } }
+  ], {
+    onMount:(mask)=>{
+      const refresh = ()=>{
+        rows.forEach((r,i)=>{
+          const inp = mask.querySelector('[data-q="' + i + '"]');
+          if(!inp) return;
+          const v = rowCalc(r);
+          inp.value = v.val;
+          inp.closest('.eat-row').classList.toggle('off', !r.on);
+        });
+        preRows.forEach((p,i)=>{
+          const inp = mask.querySelector('[data-pre="' + i + '"]');
+          if(inp) inp.value = preRemain(p);
+        });
+        drinkRows.forEach((d,i)=>{
+          const inp = mask.querySelector('[data-dr="' + i + '"]');
+          if(inp) inp.value = drinkLeftOf(d);
+        });
+      };
+      mask.querySelector('#et_portion').addEventListener('change', ev=>{
+        eaten = normPortion(ev.target.value);
+        refresh();
+      });
+      mask.addEventListener('click', ev=>{
+        const ck = ev.target.closest('[data-ck]');
+        if(ck){
+          const i = +ck.getAttribute('data-ck');
+          if(rows[i]){
+            rows[i].on = ck.checked;
+            if(rows[i].alt){                    // 同组择一：勾了这个就放开同组其他
+              rows.forEach((o,j)=>{ if(j !== i && o.alt === rows[i].alt){ o.on = false; const o2 = mask.querySelector('[data-ck="' + j + '"]'); if(o2) o2.checked = false; } });
+            }
+            ck.closest('.eat-row').classList.toggle('off', !ck.checked);
+          }
+          return;
+        }
+        const pre = ev.target.closest('[data-pre-row]');
+      });
+    }
+  });
+}
 
 /* 顶栏实际高度（有登录提示条时会变高）→ 侧栏和吸顶控件都跟着它，别钻到标题底下 */
 function syncTopH(){
@@ -3807,7 +4427,18 @@ function buildSupply(){
     const totalH = humansOfItem(it);
     return { item:it, total:totalH, left:(dl != null && dl < 0) ? 0 : totalH, used:0 };
   }).sort((a,b)=>String(a.item.expire || '9999').localeCompare(String(b.item.expire || '9999')));
-  return { food, pre };
+  /* 酒水饮料里的现成饮品：按毫升记可用量，跟饮料菜同名的就能直接顶上（豆浆、酸梅汤这类） */
+  const drink = DB.items.filter(it=>{
+    if(!it || it.cat !== '酒水饮料') return false;
+    if((Number(it.qty) || 0) <= 0) return false;
+    const dl = daysLeft(it.expire);
+    return !(dl != null && dl < 0);
+  }).map(it=>{
+    const d = convSupply(it);
+    return { item:it, dim:d.dim, base:d.base, left:d.base, used:0 };
+  }).filter(x=>x.dim === 'vol' && x.base > 0)
+    .sort((a,b)=>String(a.item.expire || '9999').localeCompare(String(b.item.expire || '9999')));
+  return { food, pre, drink };
 }
 /* 缺口怎么说：配方写「2 根」、库里按克算的时候，别把克数硬说成「根」 */
 function shortTxt(name, rest, unit, conv){
@@ -3840,7 +4471,7 @@ function premadeCands(pre, dish){
 }
 function ledger(days){
   days = days || PLAN_DAYS;
-  const { food, pre } = buildSupply();
+  const { food, pre, drink } = buildSupply();
   const entries = {};                    // "日期|餐|id" -> 这一条的账
   const foodNeed = new Map();            // normName|dim -> {..need, short, kind, dishes:Set}
   const preNeed = new Map();             // 预制菜 id -> {item, needHumans, shortHumans, dishes:Set}
@@ -3894,6 +4525,32 @@ function ledger(days){
       const got = Math.min(x.left, need);
       x.left -= got; x.used += got; need -= got; rec.take += got;
     });
+    // 再让「库存里同名的现成饮品」顶上：按 一/人份 多少毫升 折着算
+    if(need > 0 && isDrinkDish(en.d) && Array.isArray(drink) && drink.length){
+      const dn = normName(en.d.name);
+      const cand = drink.filter(x=>x.left > 0 && normName(x.item.name) === dn);
+      if(cand.length){
+        const rcpD = en.recipe ? recipeByName(en.d, en.recipe) : null;
+        const mlPer = drinkMlPerHuman(en.d, rcpD);
+        if(mlPer > 0){
+          const totalMl = cand.reduce((s,x)=>s + x.left, 0);
+          const got = Math.min(need, totalMl / mlPer);      // 库存只够 2.5 人份就别硬说够 3 人份
+          if(got > 0){
+            let rest = got * mlPer;
+            cand.forEach(x=>{
+              if(rest <= 0) return;
+              const u = Math.min(x.left, rest);
+              x.left -= u; x.used += u; rest -= u;
+            });
+            need -= got;
+            rec.take += got;
+            rec.dkTake = Math.round(got * 100) / 100;        // 其中「现成饮料顶掉」的人份
+            rec.drinkItemId = cand[0].item.id;
+            rec.drinkMlPer = Math.round(mlPer * 100) / 100;
+          }
+        }
+      }
+    }
     rec.cook = need;
     if(need <= 0){ entries[key] = rec; return; }
 
@@ -4539,8 +5196,12 @@ function openItemForm(id){
           <input id="f_brewtemp" type="number" min="0" max="100" step="5" value="${f.brew==='冲泡'&&f.brewTemp!=null?f.brewTemp:DEFAULT_BREW_TEMP}" placeholder="85">
           <div style="display:flex;align-items:center;font-size:13px;color:var(--ink2)">℃ 最低水温</div>
         </div>
+        <div class="twocol" style="margin-top:8px">
+          <input id="f_brewtempMax" type="number" min="0" max="100" step="5" value="${f.brew==='冲泡'&&f.brewTempMax!=null?f.brewTempMax:''}" placeholder="不填就是没上限">
+          <div style="display:flex;align-items:center;font-size:13px;color:var(--ink2)">℃ 最高水温（可不填）</div>
+        </div>
       </div>
-      <div class="hint" id="drinkHint">只有酒水饮料才问这个：要冲的写清最低水温，能直接喝就选常温或冷藏。放着的位置归上面「储存条件」管，别混。</div>
+      <div class="hint" id="drinkHint">只有酒水饮料才问这个：要冲的写清水温——粉剂怕烫坏就填个最高水温（比如 ≤80℃），茶饮可以写成区间（85~95℃）；能直接喝就选常温或冷藏。放着的位置归上面「储存条件」管，别混。</div>
     </div>
     <div class="field"><label>照片（可选）</label>
       <div class="imgpick">
@@ -4819,13 +5480,20 @@ function submitItem(id, isNew, old){
   const sel = mask._sel || {cat:'食材', sub:'', storage:'冷藏'};
   const sub = (subsOfCat(sel.cat).length ? (sel.sub || '') : '');
   if(sub && subsOfCat(sel.cat).indexOf(sub) < 0) { toast('这个二级分类已经不在了，先选一个'); return; }
-  // 饮用条件：只有酒水饮料存；冲泡要把最低水温记下来
+  // 饮用条件：只有酒水饮料存；冲泡要把最低/最高水温记下来（最高可以不填）
   let brew = (sel.cat === '酒水饮料' && DRINK_MODES.indexOf(sel.drink) >= 0) ? sel.drink : '';
-  let brewTemp = null;
+  let brewTemp = null, brewTempMax = null;
   if(brew === '冲泡'){
     const t = parseFloat(($('#f_brewtemp')||{}).value);
     if(isNaN(t) || t < 0 || t > 100){ toast('水温写 0~100 之间的数字，100 度也不会更沸腾了'); return; }
     brewTemp = Math.round(t);
+    const rawMax = ($('#f_brewtempMax')||{}).value;
+    if(String(rawMax == null ? '' : rawMax).trim() !== ''){
+      const m = parseFloat(rawMax);
+      if(isNaN(m) || m < 0 || m > 100){ toast('最高水温也写 0~100 之间的数字，或者干脆留空'); return; }
+      brewTempMax = Math.round(m);
+      if(brewTempMax < brewTemp){ toast('最高水温比最低还低，这水没法泡了'); return; }
+    }
   }
   // 预制菜：每袋几人份 + 关联的菜品（不关联也合法，只是不参与那道菜的账）
   let portionSize = null, dishId = '';
@@ -4846,12 +5514,13 @@ function submitItem(id, isNew, old){
     const oldImg = it.img || '';
     const oldT = String(it.imgT || '');
     Object.assign(it, {name, cat:sel.cat, sub, qty, unit, expire, storage:sel.storage, note, img, imgT, brew});
-    if(brewTemp != null) it.brewTemp = brewTemp;
+    if(brewTemp != null) it.brewTemp = brewTemp; else delete it.brewTemp;
+    if(brewTempMax != null) it.brewTempMax = brewTempMax; else delete it.brewTempMax;
     if(sel.cat === '预制菜'){ it.portionSize = portionSize; if(dishId) it.dishId = dishId; else delete it.dishId; }
     else { delete it.portionSize; delete it.dishId; }
     if(pieceGram) it.pieceGram = pieceGram; else delete it.pieceGram;
     if(!sub) delete it.sub;
-    if(!brew){ delete it.brew; delete it.brewTemp; }
+    if(!brew){ delete it.brew; delete it.brewTemp; delete it.brewTempMax; }
     if(!img){ delete it.img; delete it.imgT; delete it.imgTV; delete it.imgTAt; }
     else if(imgT !== oldT){ delete it.imgTV; delete it.imgTAt; if(imgT) touchImgT(it, imgT); }
     if(oldImg && oldImg !== img) dropPhoto(oldImg);
@@ -4860,7 +5529,7 @@ function submitItem(id, isNew, old){
     if(sub) row.sub = sub;
     if(sel.cat === '预制菜'){ row.portionSize = portionSize; if(dishId) row.dishId = dishId; }
     if(pieceGram) row.pieceGram = pieceGram;
-    if(brew){ row.brew = brew; if(brewTemp != null) row.brewTemp = brewTemp; }
+    if(brew){ row.brew = brew; if(brewTemp != null) row.brewTemp = brewTemp; if(brewTempMax != null) row.brewTempMax = brewTempMax; }
     if(img) row.img = img;
     if(img && imgT) touchImgT(row, imgT);
     DB.items.push(row);
@@ -6090,7 +6759,7 @@ function syncDensity(){
 function pickDensity(mode){
   const compact = (mode === 'compact');
   savePrefs({ compact });
-  toast(compact ? '简洁版：解释性小字已收起，按钮和数字都在原处' : '完整版：各处说明文字都回来了', 2600);
+  toast(compact ? '简洁版：解释性小字已收起，按钮和数字都在原处' : '新手版：各处说明文字都回来了', 2600);
 }
 function pickExpShow(mode){
   savePrefs({ expireMode: mode === 'left' ? 'left' : 'date' });
@@ -6104,7 +6773,9 @@ function setWarnDays(v){
   save(false);
   schedulePushPrefs();
   const t = $('#warnHint');
-  if(t) t.textContent = `天内到期会标黄提醒（现在是 ${n} 天）`;
+  if(t) t.textContent = '天内到期就开始标黄';
+  const box = $('#s_warn');
+  if(box) box.value = n;
 }
 
 function settingsBodyHTML(){
@@ -6121,10 +6792,10 @@ function settingsBodyHTML(){
       <div class="section-title">界面信息量<span class="line"></span></div>
       <div class="field">
         <div class="opt-grid">
-          <button class="opt${prefs.compact?'':' on'}" data-density="full" onclick="pickDensity('full')">完整版<br><span style="font-size:11px">带解释与提示</span></button>
-          <button class="opt${prefs.compact?' on':''}" data-density="compact" onclick="pickDensity('compact')">简洁版<br><span style="font-size:11px">只留界面和数字</span></button>
+          <button class="opt${prefs.compact?'':' on'}" data-density="full" onclick="pickDensity('full')">新手版</button>
+          <button class="opt${prefs.compact?' on':''}" data-density="compact" onclick="pickDensity('compact')">简洁版</button>
         </div>
-        <div class="hint">简洁版把各页的解释性小字（字段下面那行、每页顶上那句、弹层里的说明）都收起来，按钮位置、数量、缺料标红一概不变；想细看时切回完整版，随时可来回。</div>
+        <div class="hint">新手版留着各页的解释小字（字段下面那行、每页顶上那句、弹层里的说明），看完就知道怎么用；简洁版把这些都收起来，按钮位置、数量、缺料标红一概不变。随时可来回切。</div>
       </div>
 
       <div class="section-title">背景色<span class="line"></span></div>
@@ -6169,7 +6840,7 @@ function settingsBodyHTML(){
         <div class="twocol">
           <input id="s_warn" type="number" min="1" max="60" step="1" value="${DB.warnDays}"
                  onchange="setWarnDays(this.value)">
-          <div id="warnHint" style="display:flex;align-items:center;font-size:13px;color:var(--ink2)">天内到期就开始标黄念叨（现在是 ${DB.warnDays} 天）</div>
+          <div id="warnHint" style="display:flex;align-items:center;font-size:13px;color:var(--ink2)">天内到期就开始标黄</div>
         </div>
       </div>
 
@@ -6179,7 +6850,7 @@ function settingsBodyHTML(){
           侧边栏现在是：${catsList().map(c=>esc(c.name)+(c.subs&&c.subs.length?'（'+c.subs.length+' 个二级）':'')+(isFixedCat(c.name)?'':'(自定义)')).join(' · ')}
         </div>
         <div style="height:9px"></div>
-        <button class="btn small ghost" onclick="openCatMgr()">⚙️ 打开分类管理（固定四类只能排序，自定义可加可删）</button>
+        <button class="btn small ghost" onclick="openCatMgr()">分类管理</button>
         <div class="hint">食材 / 预制菜 / 零食 / 酒水饮料这四个名字锁死，删不掉也不给改名；再加最多 ${MAX_CUSTOM_CATS} 个自定义分类（从预设里挑，常用二级自动配好）。每个一级下面最多 ${MAX_SUBS} 个二级，想加就加、想删就删。</div>
       </div>
 
@@ -6306,7 +6977,7 @@ function settingsBodyHTML(){
         食材再细分粮油米面、调味料、蔬菜豆制品、肉禽水产、水果、干货；零食分膨化/薯片、辣条/豆干、坚果/炒货、
         饼干/糕点、糖果/巧克力、果干/蜜饯、肉干/海味；酒水饮料细分茶饮/奶茶、咖啡/豆浆、
         奶饮、果汁、碳酸/功能、精酿/啤酒、白酒/黄酒、葡萄酒、果酒/米酒。点大类就地展开小类。<br>
-        · <b>🍵 饮用条件</b>（只在酒水饮料里出现）：冲泡（顺手写上最低水温，默认 85℃）/ 常温直饮 / 冷藏饮用。
+        · <b>🍵 饮用条件</b>（只在酒水饮料里出现）：冲泡（可写最低水温，默认 85℃；还能写最高水温——粉剂有上限、茶饮有最佳品茗区间，两个都填就显示成「70~85℃」区间，不填上限就是「≥85℃」）/ 常温直饮 / 冷藏饮用。
         它管的是「怎么喝」，跟「放在哪儿」的储存条件是两件事，列表里会单独挂个 tag（比如「🫖 冲泡 ≥85℃」）；<br>
         · <b>分类是半固定的</b>：这四类是固定分类——名字不给改、也删不掉，只能挪顺序；它们下面的二级随时增删、还能排序，每个最多 ${MAX_SUBS} 个。
         需要装日用品、医药保健这类东西，可以在「⚙️ 分类管理」里再加最多 ${MAX_CUSTOM_CATS} 个自定义分类（从预设里挑，图标、默认单位、常用二级都配好了）。<br>
@@ -6331,15 +7002,18 @@ function settingsBodyHTML(){
         · 菜单页和菜谱详情里的「加进计划」不走挑菜模式，还是弹「哪天 / 哪一餐 / 几份」那个小窗；<br>
         · <b>🍳 推荐这餐</b>：先自己选「排到哪天 / 哪一餐 / 生成几道 / 偏好（不限、快手 ≤15 分、荤一点、素一点、高分）/ 推荐依据（优先消耗库存 or 随机）」，再给你一组候选——勾掉的不会进计划，点「加入计划」才真正写进去，「↻ 换一批」重新生成。正餐是荤菜 + 素菜/凉菜/汤羹，早餐是主食 + 小吃/水果/饮料；<br>
         · <b>✨ 帮我排一周</b>：同样先出草稿——只补还空着的餐，一整周按天轮换着配，勾掉不想写进去的那餐，点「加入计划」才落表；<br>
-        · <b>🧹 清空这天</b>：只清当前这一天。<br>
+        · <b>🧹 清空这天</b>：只清当前这一天；<br>
+        · <b>🍽 已用膳</b>：吃完了点菜名后面那个「🍽 已用膳」，会分三步让你确认——<b>① 这餐用掉多少食材</b>（勾着的按这个数量改库存，单位自动换成库存里那个单位；没勾的只记进这餐）、<b>② 这餐吃了几人份</b>（用来生成历史记录）、<b>③ 预制菜还剩几人份</b>（按这个数改库存里那几袋；这餐用了现成饮料的话，这一步显示的是那瓶还剩多少 ml）。确认后这条从计划里移走，落进「📖 吃过的」；<br>
+        · <b>📖 吃过的</b>：计划页顶上切过去就是历史，按天分组，能<b>手记一顿</b>（零食、饮料、在外面吃的都行）、能改、能删；每条记着日期、餐次、菜品、几份、用了哪些食材，手记时还能勾「顺手扣库存」。<br>
         选「优先消耗库存」时先推现成的预制菜，再推拿临期食材能做的菜；推荐会排除水果和饮料。
 
         <div class="section-title">四、采购清单<span class="line"></span></div>
         按计划里 7 天内的菜自动算：要吃多少、库存有多少，<b>不够的才列出来</b>，并写清「需要多少 / 库存多少 / 还差多少 / 买几袋」。<br>
         · <b>一切都按「人份」算</b>：计划里那道菜选了 3 人份，就按 3 人份的料去要。配方页写的「这份配方够几人吃」就是这个换算的基准——红烧肉配方是 4 人份、你排 3 人份，它只会要 0.75 份的料；<br>
         · <b>现成的先顶上</b>：库存里有关联到这道菜的预制菜（或者干脆同名），先按「每袋几人份」折算着用，用完了才算现做、才去要食材；同一袋货在这 7 天里只会被算一次，不会天天当存货；<br>
+        · <b>饮料也算现成</b>：菜单里「饮料」类的菜，只要库存「酒水饮料」里有同名那款，就按<b>配方液体总毫升 ÷ 这份配方够几人喝</b>折成人份先顶上（豆浆配方 800ml 水、4 人份 → 200ml/人份，库存 500ml 就能顶 2.5 人份），不够的那部分才算现做；<br>
         · 预制菜不够时直接告诉你「还差几 人份 ≈ 买几 袋」，食材不够时写「还差多少 g」；<br>
-        · 这套账是<b>影子账</b>：只做计算，绝不改库存数量。吃完记得自己去库存里减一下，或者点条目改数量；<br>
+        · 这套账是<b>影子账</b>：只做计算，绝不改库存数量；要真扣库存，去计划里点「🍽 已用膳」按三步确认（那才是唯一会动库存数量的地方）；<br>
         · 按库存分类的顺序分组，同一分类里会照二级顺序排；<br>
         · <b>可选食材</b>缺了也会列，但整行标灰，买不买随你；<b>择一</b>的那几样如果一样都没有，会分开列并标「择一」；<br>
         · 左下角勾选框标记「买到了」，勾掉就变淡；<br>
@@ -6628,9 +7302,11 @@ function importData(){
         DB.plan = (DB.plan && typeof DB.plan === 'object') ? DB.plan : {};
         DB.shopExtra = Array.isArray(DB.shopExtra)?DB.shopExtra:[];
         DB.shopGot = Array.isArray(DB.shopGot)?DB.shopGot:[];
+        DB.history = Array.isArray(DB.history)?DB.history:[];
         if(typeof DB.warnDays!=='number') DB.warnDays = 3;
         DB.prefs = normPrefs(DB.prefs);
         migratePlan();
+        migrateHistory();
         save(); renderAll(); closeSheet(); toast('导入成功，家底换成新的了');
       }catch(e){ toast('文件读不出来：'+e.message); }
     };
@@ -6641,12 +7317,12 @@ function importData(){
 function clearSeed(){
   if(!confirm('清空所有库存和菜单？清完冰箱和锅都归零，之后可以重新录自己的。')) return;
   DB.items = []; DB.dishes = []; DB.cart = [];
-  DB.plan = {}; DB.shopExtra = []; DB.shopGot = [];
+  DB.plan = {}; DB.shopExtra = []; DB.shopGot = []; DB.history = [];
   save(); renderAll(); closeSheet(); toast('清空完毕，仓库比脸还干净');
 }
 function resetAll(){
   if(!confirm('恢复成刚打开时的示例数据？现在这些会全部消失，当没来过。')) return;
-  DB = seedData(); DB.plan = {}; DB.shopExtra = []; DB.shopGot = []; migratePlan();
+  DB = seedData(); DB.plan = {}; DB.shopExtra = []; DB.shopGot = []; DB.history = []; migratePlan(); migrateHistory();
   save(); renderAll(); closeSheet(); toast('已恢复示例');
 }
 
@@ -6884,6 +7560,7 @@ function packDB(){
     plan: DB.plan || {},           // 一周计划：哪天哪餐吃哪道、几份
     shopExtra: DB.shopExtra || [], // 采购清单里自己加的非食材项
     shopGot: DB.shopGot || [],     // 采购清单已买勾选（按归一化名字）
+    history: DB.history || [],     // 吃过什么：用膳确认后自动落一条，也能手补零食饮料
     cats: catsList(),              // 侧边栏分类结构跟着家庭走，家人看到的侧边栏一致
     _editedAt: DB._editedAt || 0
   };
@@ -7085,11 +7762,13 @@ function applyRemote(row){
   DB.plan   = (d.plan && typeof d.plan === 'object') ? d.plan : {};
   DB.shopExtra = Array.isArray(d.shopExtra) ? d.shopExtra : [];
   DB.shopGot   = Array.isArray(d.shopGot)   ? d.shopGot   : [];
+  DB.history   = Array.isArray(d.history)   ? d.history   : [];
   DB.cats   = Array.isArray(d.cats)   ? d.cats   : DB.cats;   // 云端没带分类结构就保留本机的
   DB._editedAt = d._editedAt || Date.parse(row.updated_at || '') || Date.now();
   migrateItems();
   migrateDishes();
   migratePlan();
+  migrateHistory();
   mirrorPrefs();
   try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){}
   if(SYNC.fid){
@@ -7486,7 +8165,8 @@ function onFab(){
   if(state.tab === 'stock') openAddSheet();
   else if(state.tab === 'menu') openDishForm('');
   else if(state.tab === 'plan'){
-    // 计划页的 ＋：给当前这天、当前时间对应的那餐挑一道
+    // 计划页的 ＋：在「吃过的」里是记一顿，在「计划」里是给这餐挑一道
+    if(state.planView === 'history'){ openHistoryForm(''); return; }
     startPick(state.planDay || todayKey(), state.planMealAdd || defaultMeal());
   }
   else if(state.tab === 'shop') openShopExtra();
