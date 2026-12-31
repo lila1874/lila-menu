@@ -50,6 +50,8 @@ input:focus,select:focus,textarea:focus{outline:none;}
 .brand{flex:1;min-width:0;}
 .brand h1{margin:0;font-size:21px;font-weight:700;letter-spacing:.5px;}
 .brand p{margin:2px 0 0;font-size:12px;color:var(--ink2);}
+.brand.no-title h1{display:none;}
+.brand.no-title p{margin:7px 0 0;font-size:14.5px;font-weight:600;color:var(--ink);letter-spacing:.2px;}
 .icon-btn{
   width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
   background:#fff;box-shadow:var(--shadow);font-size:17px;flex:none;
@@ -84,7 +86,7 @@ input:focus,select:focus,textarea:focus{outline:none;}
 .demobar .db-btn:active{transform:scale(.95);}
 
 /* ===== 视图 ===== */
-.view{display:none;padding:0 14px calc(120px + env(safe-area-inset-bottom));}
+.view{display:none;padding:10px 14px calc(120px + env(safe-area-inset-bottom));}
 .view.active{display:block;}
 .pane{animation:fade .22s ease;}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -440,6 +442,8 @@ body.picking .view{padding-bottom:118px;}
 .pchip{padding:2px 8px;border-radius:9px;background:var(--primary-soft);color:var(--primary);
   font-size:11px;font-weight:600;border:1px solid #F6C9B7;}
 .pchip.rchip{background:#F3F0E8;color:#7C6C50;border-color:#E5DDCB;}   /* 配方小按钮：和份量按钮区分开 */
+.pchip.rchip.src{background:#EAF3E6;color:#4C7A40;border-color:#CFE3C6;}     /* 用库存 */
+.pchip.rchip.src.cook{background:#FDF3E0;color:#B47608;border-color:#EEDCB5;} /* 这一条选了现做 */
 /* ===== 吃过的（历史） ===== */
 .hist-day{display:flex;align-items:baseline;gap:8px;margin:14px 2px 7px;font-size:12.5px;color:var(--ink2);font-weight:600;}
 .hist-day .hd-sub{font-size:11px;color:var(--ink3);font-weight:400;}
@@ -789,7 +793,7 @@ body.in-settings .view{padding-bottom:36px;}
           </div>
           <div class="search">
             <span class="mag">🔍</span>
-            <input id="stockSearch" type="text" placeholder="搜索库存" oninput="onStockSearch(this.value)">
+            <input id="stockSearch" type="text" placeholder="" oninput="onStockSearch(this.value)">
           </div>
           <div class="btn-line" style="margin-bottom:10px">
             <div class="store-wrap" id="storeWrap">
@@ -877,7 +881,7 @@ body.in-settings .view{padding-bottom:36px;}
    ========================================================= */
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !/(^|\.)doubao\.link$/.test(location.hostname)) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=2026-12-31.2').then(function (reg) {
+    navigator.serviceWorker.register('./sw.js?v=2026-12-31.4').then(function (reg) {
       // 有新版就让它立刻接管并重载，保证每台设备跑的是同一版页面
       if (reg.update) reg.update();
       reg.addEventListener('updatefound', function () {
@@ -914,7 +918,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/(^|\.)do
 
 /* ---------- 常量 ---------- */
 const STORE_KEY = 'jiacai.db.v1';
-const BUILD = '2026-12-31.2';   // 版本戳：两台设备显示不一样时，先比这个（设置 → 账号管理 → 云端那一行）
+const BUILD = '2026-12-31.4';   // 版本戳：两台设备显示不一样时，先比这个（设置 → 账号管理 → 云端那一行）
 const ITEM_CATS = ['食材','预制菜','零食','酒水饮料'];
 // 食材再细分六类：粮油米面 / 调味料 / 蔬菜豆制品 / 肉禽水产 / 水果 / 干货
 const FOOD_SUBS = ['粮油米面','调味料','蔬菜豆制品','肉禽水产','水果','干货'];
@@ -2496,6 +2500,11 @@ function recipeByName(dish, name){
   }
   return null;
 }
+/* 大多数地方只想要「配方本身」，不想要那层 {recipe,index,recs} 包装 */
+function recipeObj(dish, name){
+  const hit = recipeByName(dish, name);
+  return (hit && hit.recipe) ? hit.recipe : null;
+}
 
 /* 食材名是不是「水」：水只是记配比用的，不参与库存判断，也绝不报缺料 */
 const WATER_WORDS = ['水','清水','温水','热水','凉水','冷水','开水','白开水','凉白开','饮用水','冰水','过滤水','纯净水','矿泉水','自来水'];
@@ -3230,7 +3239,8 @@ function planEntryInfo(e){
   }
   const d = DB.dishes.find(x=>x.id === id);
   return d ? { kind:'dish', id: id, d: d, portion: portion, name: d.name,
-               recipe: String((e && e.recipe) || '').trim() } : null;
+               recipe: String((e && e.recipe) || '').trim(),
+               src: (String((e && e.src) || '').trim() === 'cook') ? 'cook' : 'stock' } : null;
 }
 
 /* 把若干天内的计划摊平（采购清单、角标都用它） */
@@ -3316,9 +3326,16 @@ function planRowHTML(dayKey, meal, e){
   }else{
     const recs0 = dishRecipes(info.d);
     rcpChip = '';
-    if(recs0.length > 1){                       // 多配方：卡上直接标出用的是哪份，点一下能换
-      const cur0 = (info.recipe && recs0.find(r=>r.name === info.recipe))
-                || ((pickRecipe(info.d) || {}).recipe) || recs0[0];
+    const cur0 = (info.recipe && recs0.find(r=>r.name === info.recipe))
+              || ((pickRecipe(info.d) || {}).recipe) || recs0[0];
+    const cov0 = stockCoverOf(info.d);
+    const srcMode0 = (String(e.src || '').trim() === 'cook') ? 'cook' : 'stock';
+    if(cov0.drink || cov0.pre.length || srcMode0 === 'cook'){   // 库存能顶得上（或之前选了现做，得能改回来）
+      const lbl = (srcMode0 === 'cook')
+        ? ('🔪 现做' + (recs0.length > 1 ? '·' + cur0.name : ''))
+        : (cov0.drink ? '🍶 用库存' : '🥡 用库存');
+      rcpChip = `<button class="pchip rchip src${srcMode0 === 'cook' ? ' cook' : ''}" onclick="openSourcePick('${dayKey}','${meal}','${esc(String(e.id))}')">${esc(lbl)}</button>`;
+    }else if(recs0.length > 1){                 // 普通多配方菜：只用换配方
       rcpChip = `<button class="pchip rchip" onclick="openRecipePick('${dayKey}','${meal}','${esc(String(e.id))}')">🧾 ${esc(cur0.name)}</button>`;
     }
     meta = esc(info.d.cat) + ' · ' + (info.d.time || 0) + ' 分钟';
@@ -3359,6 +3376,7 @@ function renderPlan(){
     box.innerHTML = seg + historyBodyHTML();
     return;
   }
+  _SUP_CACHE = null;
   _LEDGER = ledgerNow();
   const days = planDayList();
   const keys = days.map(d=>d.key);
@@ -3691,7 +3709,7 @@ function openEatenConfirm(dayKey, meal, id){
 
   let rcp = null;
   if(info.kind === 'dish'){
-    rcp = (info.recipe && recipeByName(info.d, info.recipe)) || ((pickRecipe(info.d) || {}).recipe) || dishRecipes(info.d)[0] || null;
+    rcp = (info.recipe && recipeObj(info.d, info.recipe)) || ((pickRecipe(info.d) || {}).recipe) || dishRecipes(info.d)[0] || null;
   }
   const sv = rcp ? recipeServings(rcp) : 1;
   const ings = (info.kind === 'dish' && rcp && Array.isArray(rcp.ings)) ? rcp.ings : [];
@@ -4048,6 +4066,104 @@ function openRecipePick(dayKey, meal, id){
         String(x.id) === String(id) ? Object.assign({}, x, { recipe: nm }) : x));
       saveNow(); renderPlan(); renderShop(); updateShopDot(); closeSheet();
       toast('这道菜改用配方：' + nm);
+    });
+  }});
+}
+
+/* 这一道菜能靠哪些现成库存顶上：库存里的同名饮品 + 软关联的那几袋预制菜 */
+let _SUP_CACHE = null;
+function stockCoverOf(dish){
+  const out = { drink:null, pre:[] };
+  if(!dish) return out;
+  try{
+    const sup = _SUP_CACHE || (_SUP_CACHE = buildSupply());
+    if(isDrinkDish(dish)){
+      const dn = normName(dish.name);
+      const hit = sup.drink.filter(x=>x.left > 0 && normName(x.item.name) === dn)[0];
+      if(hit) out.drink = hit.item;
+    }
+    out.pre = premadeCands(sup.pre, dish).filter(x=>x.left > 0)
+      .map(x=>({ item:x.item, left:Math.round(x.left * 100) / 100 }));
+  }catch(e){}
+  return out;
+}
+/* 库存大概能顶几人份（只用来写提示，真正的账还是 ledger 算） */
+function stockCoverHumans(dish, portion, recipeName){
+  const cov = stockCoverOf(dish);
+  const p = normPortion(portion);
+  let h = 0;
+  if(cov.pre.length) h += cov.pre.reduce((s,x)=>s + x.left, 0);
+  if(cov.drink){
+    const rcp = (recipeName && recipeObj(dish, recipeName)) || ((pickRecipe(dish) || {}).recipe) || dishRecipes(dish)[0] || null;
+    const mlPer = drinkMlPerHuman(dish, rcp), ml = convSupply(cov.drink).base;
+    if(mlPer > 0) h += ml / mlPer;
+  }
+  return { humans: Math.min(p, Math.round(h * 100) / 100), cov: cov };
+}
+/* 计划里选「用库存」还是「现做」，现做再挑配方 */
+function openSourcePick(dayKey, meal, id){
+  const arr = planDayOf(dayKey)[meal] || [];
+  const e = arr.find(x=>String(x.id) === String(id));
+  const d = DB.dishes.find(x=>String(x.id) === String(id));
+  if(!e || !d) return;
+  _SUP_CACHE = null;
+  const recs = dishRecipes(d);
+  const auto = pickRecipe(d);
+  const curName = (String(e.recipe || '').trim() && recs.some(r=>r.name === e.recipe))
+                ? String(e.recipe).trim()
+                : ((auto && auto.recipe) ? auto.recipe.name : recs[0].name);
+  let src = (String(e.src || '').trim() === 'cook') ? 'cook' : 'stock';
+  let rcpName = curName;
+  const cover = stockCoverHumans(d, e.portion, curName);
+  const coverTxt = cover.humans > 0
+    ? ('库存现在能顶 ' + round(cover.humans) + ' 人份' + (cover.cov.drink ? '（' + round(Number(cover.cov.drink.qty) || 0) + esc(cover.cov.drink.unit || '') + '）' : ''))
+    : '库存现在顶不上';
+  const hintOf = ()=> (src === 'cook')
+    ? ('全部按「' + rcpName + '」现做，这一条不领库存里的现成货')
+    : (coverTxt + '，不够的部分按「' + rcpName + '」现做');
+  const body = `
+    <div class="field"><label>这一条怎么来</label>
+      <div class="unit-chips" id="spSrc">
+        <button type="button" class="uchip${src === 'stock' ? ' on' : ''}" data-k="stock">用库存优先</button>
+        <button type="button" class="uchip${src === 'cook' ? ' on' : ''}" data-k="cook">全部现做</button>
+      </div>
+      <div class="hint" id="spHint">${esc(hintOf())}</div>
+    </div>
+    <div class="field"><label>现做时用哪个配方</label>
+      <div class="rcp-pick" id="spRcp">${recs.map(r=>{
+        const res = evalIngs(r.ings);
+        const st = res.ok ? '<span class="ok">食材齐</span>'
+                          : `<span class="no">缺 ${res.missing.map(m=>esc(m.name)).join('、')}</span>`;
+        return `<button type="button" class="rp${r.name === rcpName ? ' on' : ''}" data-r="${esc(r.name)}">
+          <b>${esc(r.name)}${r.name === rcpName ? ' · 现在用的' : ''}</b>
+          <span>${recipeServings(r)} 人份 / 份 · ${st}</span>
+        </button>`;
+      }).join('')}</div>
+    </div>`;
+  openSheet('库存还是现做 · ' + d.name, body, [
+    { label:'保存', onClick:()=>{
+      setPlanMeal(dayKey, meal, (planDayOf(dayKey)[meal] || []).map(x=>
+        String(x.id) === String(id) ? Object.assign({}, x, { src:(src === 'cook' ? 'cook' : 'stock'), recipe:rcpName }) : x));
+      saveNow(); renderPlan(); renderShop(); updateShopDot(); closeSheet();
+      toast(src === 'cook' ? '这一条改成全部现做' : '这一条先用库存');
+    }}
+  ], { onMount:(m)=>{
+    const hint = m.querySelector('#spHint');
+    const repaint = ()=>{
+      if(hint) hint.textContent = hintOf();
+      Array.from(m.querySelectorAll('#spSrc .uchip')).forEach(x=>x.classList.toggle('on', x.getAttribute('data-k') === src));
+      Array.from(m.querySelectorAll('#spRcp .rp')).forEach(x=>{
+        const on = x.getAttribute('data-r') === rcpName;
+        x.classList.toggle('on', on);
+        const b = x.querySelector('b');
+        if(b) b.textContent = x.getAttribute('data-r') + (on ? ' · 现在用的' : '');
+      });
+    };
+    m.addEventListener('click', ev=>{
+      const sb = ev.target.closest ? ev.target.closest('#spSrc .uchip') : null;
+      if(sb){ src = (sb.getAttribute('data-k') === 'cook') ? 'cook' : 'stock'; repaint(); return; }
+      const rb = ev.target.closest ? ev.target.closest('#spRcp .rp') : null;
+      if(rb){ rcpName = rb.getAttribute('data-r'); repaint(); }
     });
   }});
 }
@@ -4518,19 +4634,21 @@ function ledger(days){
       return;
     }
 
-    // 菜品：先让「关联的预制菜」顶上
+    // 菜品：这一条被用户设成「全部现做」时，一律不领现成库存（预制菜、现成饮品都不动）
+    const forceCook = String(en.src || '').trim() === 'cook';
+    rec.src = forceCook ? 'cook' : 'stock';
     let need = humans;
-    premadeCands(pre, en.d).forEach(x=>{
+    if(!forceCook) premadeCands(pre, en.d).forEach(x=>{
       if(need <= 0 || x.left <= 0) return;
       const got = Math.min(x.left, need);
       x.left -= got; x.used += got; need -= got; rec.take += got;
     });
     // 再让「库存里同名的现成饮品」顶上：按 一/人份 多少毫升 折着算
-    if(need > 0 && isDrinkDish(en.d) && Array.isArray(drink) && drink.length){
+    if(!forceCook && need > 0 && isDrinkDish(en.d) && Array.isArray(drink) && drink.length){
       const dn = normName(en.d.name);
       const cand = drink.filter(x=>x.left > 0 && normName(x.item.name) === dn);
       if(cand.length){
-        const rcpD = en.recipe ? recipeByName(en.d, en.recipe) : null;
+        const rcpD = en.recipe ? recipeObj(en.d, en.recipe) : null;   // 要配方本身，包装对象没有 ings/servings
         const mlPer = drinkMlPerHuman(en.d, rcpD);
         if(mlPer > 0){
           const totalMl = cand.reduce((s,x)=>s + x.left, 0);
@@ -8132,10 +8250,10 @@ function disconnectSync(){
 
 /* ---------- 导航 ---------- */
 const TITLES = {
-  stock: ['舌尖上的我们','库存 · 看看家里还有什么'],
-  menu:  ['舌尖上的我们','菜单 · 家里会做的菜都在这'],
-  plan:  ['舌尖上的我们','计划 · 今天起 7 天吃什么，一次排好'],
-  shop:  ['舌尖上的我们','采购 · 缺什么都在这，照单买就行'],
+  stock: ['','库存 · 看看家里有什么'],
+  menu:  ['','菜单 · 会做的菜都在这'],
+  plan:  ['','计划 · 7 天三餐一次排好'],
+  shop:  ['','采购 · 缺什么就买什么'],
   settings: ['设置','换背景色、账号与同步、使用手册']
 };
 function switchTab(t){
@@ -8146,6 +8264,8 @@ function switchTab(t){
   const tl = TITLES[t] || TITLES.stock;
   $('#pageTitle').textContent = tl[0];
   $('#pageSub').textContent = tl[1];
+  const brandEl = $('.brand');
+  if(brandEl) brandEl.classList.toggle('no-title', !String(tl[0] || '').trim());   // 没有大标题时只留一行副标题
   const fab = $('#fab');
   if(fab) fab.style.display = (t === 'settings' || isPicking()) ? 'none' : '';
   if(isPicking() && t === 'menu'){
