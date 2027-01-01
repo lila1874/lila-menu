@@ -881,7 +881,7 @@ body.in-settings .view{padding-bottom:36px;}
    ========================================================= */
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !/(^|\.)doubao\.link$/.test(location.hostname)) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=2026-12-31.4').then(function (reg) {
+    navigator.serviceWorker.register('./sw.js?v=2026-12-31.6').then(function (reg) {
       // 有新版就让它立刻接管并重载，保证每台设备跑的是同一版页面
       if (reg.update) reg.update();
       reg.addEventListener('updatefound', function () {
@@ -918,7 +918,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/(^|\.)do
 
 /* ---------- 常量 ---------- */
 const STORE_KEY = 'jiacai.db.v1';
-const BUILD = '2026-12-31.4';   // 版本戳：两台设备显示不一样时，先比这个（设置 → 账号管理 → 云端那一行）
+const BUILD = '2026-12-31.6';   // 版本戳：两台设备显示不一样时，先比这个（设置 → 账号管理 → 云端那一行）
 const ITEM_CATS = ['食材','预制菜','零食','酒水饮料'];
 // 食材再细分六类：粮油米面 / 调味料 / 蔬菜豆制品 / 肉禽水产 / 水果 / 干货
 const FOOD_SUBS = ['粮油米面','调味料','蔬菜豆制品','肉禽水产','水果','干货'];
@@ -1560,8 +1560,11 @@ function migratePlan(){
         if(!ids[id] || seen[id]) return;           // 菜被删了 / 重复条目
         seen[id] = 1;
         const rn = String((e && e.recipe) || '').trim();   // 计划里选定的配方名，别弄丢了
-        nd[m].push(rn ? { id: id, portion: normPortion(e && e.portion), recipe: rn }
-                      : { id: id, portion: normPortion(e && e.portion) });
+        const eo = { id: id, portion: normPortion(e && e.portion) };
+        if(rn) eo.recipe = rn;
+        const sr = String((e && e.src) || '').trim();      // 「用库存 / 现做」的选择也别弄丢
+        if(sr === 'cook' || sr === 'stock') eo.src = sr;
+        nd[m].push(eo);
         any = true;
       });
     });
@@ -1585,6 +1588,28 @@ function migratePlan(){
   }));
 }
 
+/* 配方改了个名：计划条目里存的是旧配方名，按旧名查不到就会静默退到别的配方，
+   这里在保存菜品时把 7 天内计划条目里指向旧名的 recipe 一起改成新名。 */
+function retargetPlanRecipe(dishId, map){
+  if(!map) return 0;
+  const keys = Object.keys(map);
+  if(!keys.length) return 0;
+  let n = 0;
+  Object.keys(DB.plan || {}).forEach(k=>{
+    const day = DB.plan[k];
+    if(!day || typeof day !== 'object') return;
+    PLAN_MEALS.forEach(mk=>{
+      const m = Array.isArray(mk) ? mk[0] : mk;
+      (Array.isArray(day[m]) ? day[m] : []).forEach(e=>{
+        if(!e || String(e.id) !== String(dishId)) return;
+        const cur = String(e.recipe || '').trim();
+        if(cur && map[cur]){ e.recipe = map[cur]; n++; }
+      });
+    });
+  });
+  return n;
+}
+
 /* ---------- 吃过的（历史记录） ----------
    一条记录 = 某天某餐吃了什么：名字、几份、用了哪些食材（扣了多少）、备注。
    日期不限在过去；可以补记、改、删，零食饮料这种没配方的就手填名字和数量。 */
@@ -1604,11 +1629,16 @@ function migrateHistory(){
     dishId: String(x.dishId || ''),
     recipe: String(x.recipe || '').trim(),
     portion: normPortion(x.portion),
-    items: (Array.isArray(x.items) ? x.items : []).filter(i=>i && String(i.name || '').trim()).map(i=>({
-      name: String(i.name).trim(),
-      qty: Math.round((Number(i.qty) || 0) * 100) / 100,
-      unit: String(i.unit || '').trim()
-    })).slice(0, 40),
+    items: (Array.isArray(x.items) ? x.items : []).filter(i=>i && String(i.name || '').trim()).map(i=>{
+      const row = {
+        name: String(i.name).trim(),
+        qty: Math.round((Number(i.qty) || 0) * 100) / 100,
+        unit: String(i.unit || '').trim()
+      };
+      const qt = String(i.qtxt || '').trim();            // 数量那列可能写的是字（「一大碗」），别丢
+      if(qt) row.qtxt = qt.slice(0, 20);
+      return row;
+    }).slice(0, 40),
     note: String(x.note || '').trim().slice(0, 200),
     at: Number(x.at) || 0
   })).slice(0, 600);
@@ -2377,7 +2407,7 @@ const state = {
   planDay:'',           // 计划页当前看的是哪一天（YYYY-MM-DD）
   planView:'today',     // 计划页看的是「计划」还是「吃过的」历史
   planMealAdd:'',       // 上次加菜选的餐次，下次默认沿用
-  pick:{ on:false, dayKey:'', meal:'', ids:[] },   // 挑菜模式：从计划某餐进菜单攒菜
+  pick:{ on:false, mode:'plan', dayKey:'', date:'', meal:'', ids:[] },   // 挑菜模式：从计划某餐进菜单攒菜，或给「吃过的」记一顿
   selMode:false,        // 库存批量删除模式
   sel:new Set()         // 已勾选的条目 id
 };
@@ -3478,11 +3508,14 @@ function histDateLabel(dk){
   return rel + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + wd;
 }
 function histRowHTML(h){
-  const its = (h.items || []).map(i=> esc(i.name) + ' ' + round(i.qty) + esc(i.unit)).join('、');
+  const its = (h.items || []).map(i=>{
+    const amt = i.qtxt ? esc(i.qtxt) : (round(i.qty) + esc(i.unit));
+    return esc(i.name) + (amt ? ' ' + amt : '');
+  }).join('、');
   return `<div class="hist-row">
       <div class="hc-main">
         <div class="hc-t">${esc(h.name)}<span class="pchip">${portionTxt(h.portion)}</span></div>
-        <div class="hc-m">${histMealIcon(h.meal)} ${esc(histMealName(h.meal))}${h.recipe ? ' · ' + esc(h.recipe) : ''}${(h.items || []).length ? ' · ' + (h.items || []).length + ' 样食材' : ''}</div>
+        <div class="hc-m">${histMealIcon(h.meal)} ${esc(histMealName(h.meal))}${h.where === 'home' ? ' · 在家吃' : (h.where === 'out' ? ' · 出去吃' : '')}${h.recipe ? ' · ' + esc(h.recipe) : ''}${(h.items || []).length ? ' · ' + (h.items || []).length + ' 样食材' : ''}</div>
         ${its ? `<div class="hc-i">${its}</div>` : ''}
         ${h.note ? `<div class="hc-i">备注：${esc(h.note)}</div>` : ''}
       </div>
@@ -3495,7 +3528,7 @@ function histRowHTML(h){
 function historyBodyHTML(){
   const list = historySorted();
   let html = `<div class="btn-line" style="margin:0 0 11px">
-      <button class="btn small ghost" onclick="openHistoryForm('')">＋ 记一顿</button>
+      <button class="btn small ghost" onclick="openHistoryAdd()">＋ 记一顿</button>
     </div>`;
   if(!list.length){
     return html + `<div class="hist-empty">还没有记录。<span class="cx">在计划里吃完了点卡片上的「🍽 已用膳」，会先让你确认：<b>扣了多少食材 → 吃了几人份 → 预制菜还剩几份</b>，确认后才落一条记录。<br>零食、饮料、在外面吃的，用上面「＋ 记一顿」手填。</span></div>`;
@@ -3520,106 +3553,85 @@ function dropHistory(id){
   saveNow(); renderPlan(); toast('记录删了');
 }
 
-/* 手记 / 改一条历史：零食饮料、在外面吃的也走这里 */
-function openHistoryForm(id){
-  const old = id ? (DB.history || []).find(x=>x.id === id) : null;
-  const h = old ? JSON.parse(JSON.stringify(old)) : {
-    date: todayKey(), meal: histDefaultMeal(), name: '', dishId: '', recipe: '', portion: 1, items: [], note: ''
-  };
-  let meal = HIST_MEAL_META[h.meal] ? h.meal : histDefaultMeal();
-  let dishId = h.dishId || '';
-  let rcpName = h.recipe || '';
-  let rows = (h.items || []).map(x=>({ name:x.name, qty:x.qty, unit:x.unit }));
-  let fromDish = false;
+/* 记一顿的入口：先问在哪儿吃的，在家吃就走菜单挑菜，出去吃就自己写 */
+function openHistoryAdd(){
+  let date = todayKey(), meal = histDefaultMeal(), where = 'home';
+  const body = `
+    <div class="field"><label>哪天</label><input id="ha_date" type="date" value="${esc(date)}"></div>
+    <div class="field"><label>哪一餐</label>
+      <div class="unit-chips" id="ha_meals">${HIST_MEALS.map(([m,nm,ic])=>`<button type="button" class="uchip${m === meal ? ' on' : ''}" data-m="${m}">${ic} ${nm}</button>`).join('')}</div>
+    </div>
+    <div class="field"><label>在哪儿吃的</label>
+      <div class="rcp-pick" id="ha_where">
+        <button type="button" class="rp on" data-w="home"><b>🏠 在家吃</b><span>跳到菜单挑菜，挑完点确认就记上；取消就回来，不动库存</span></button>
+        <button type="button" class="rp" data-w="out"><b>🍜 出去吃</b><span>自己写吃了什么，份量、单位随便填，不填也行</span></button>
+      </div>
+    </div>`;
+  openSheet('记一顿', body, [
+    { label:'取消', cls:'ghost', onClick:()=>closeSheet() },
+    { label:'下一步', onClick:()=>{
+        closeSheet();
+        if(where === 'home') startHistPick(date, meal);
+        else openHistoryForm('', { date: date, meal: meal, where: 'out' });
+      } }
+  ], { onMount:(mask)=>{
+    mask.querySelector('#ha_meals').addEventListener('click', ev=>{
+      const b = ev.target.closest('[data-m]');
+      if(!b) return;
+      meal = b.getAttribute('data-m');
+      Array.from(mask.querySelectorAll('#ha_meals .uchip')).forEach(x=>x.classList.toggle('on', x === b));
+    });
+    mask.querySelector('#ha_date').addEventListener('change', ev=>{
+      const v = String(ev.target.value || '');
+      if(/^\d{4}-\d{2}-\d{2}$/.test(v)) date = v;
+    });
+    mask.querySelector('#ha_where').addEventListener('click', ev=>{
+      const b = ev.target.closest('[data-w]');
+      if(!b) return;
+      where = (b.getAttribute('data-w') === 'out') ? 'out' : 'home';
+      Array.from(mask.querySelectorAll('#ha_where .rp')).forEach(x=>x.classList.toggle('on', x === b));
+    });
+  }});
+}
 
-  const catList = [];
-  (DB.dishes || []).forEach(d=>{ if(catList.indexOf(d.cat) < 0) catList.push(d.cat); });
-  const dishOpts = `<option value="">手填（零食 / 饮料 / 在外面吃的）</option>` + catList.map(cat=>{
-    const ds = (DB.dishes || []).filter(d=>d.cat === cat);
-    if(!ds.length) return '';
-    return `<optgroup label="${esc(cat)}">` + ds.map(d=>`<option value="${esc(d.id)}"${dishId === d.id ? ' selected' : ''}>${esc(d.name)}</option>`).join('') + '</optgroup>';
-  }).join('');
+/* 手记 / 改一条历史：只记账，不动库存 */
+function openHistoryForm(id, opts){
+  opts = opts || {};
+  const old = id ? (DB.history || []).find(x=>x.id === id) : null;
+  const base = old ? JSON.parse(JSON.stringify(old)) : {
+    date: (opts.date || todayKey()), meal: (opts.meal || histDefaultMeal()), where: (opts.where || 'out'),
+    name: '', dishId: '', recipe: '', portion: 1, items: [], note: ''
+  };
+  const h = base;
+  let meal = HIST_MEAL_META[h.meal] ? h.meal : histDefaultMeal();
+  let where = (h.where === 'home') ? 'home' : 'out';
+  let rows = (h.items || []).map(x=>({ name:x.name, qty:x.qty, unit:x.unit, qtxt:(x.qtxt || '') }));
 
   const rowsHTML = ()=> rows.length ? rows.map((r,i)=>`<div class="eat-row" data-hi="${i}">
-        <input class="er-in" type="text" data-hk="name" value="${esc(r.name)}" placeholder="食材 / 东西名">
-        <input class="er-in er-in-q" type="number" step="any" min="0" data-hk="qty" value="${r.qty == null ? '' : r.qty}">
-        <input class="er-in er-in-u" type="text" data-hk="unit" value="${esc(r.unit)}" placeholder="单位">
+        <input class="er-in" type="text" data-hk="name" value="${esc(r.name)}">
+        <input class="er-in er-in-q" type="text" data-hk="qty" value="${esc(r.qtxt || (r.qty == null ? '' : r.qty))}" autocomplete="off">
+        <input class="er-in er-in-u" type="text" data-hk="unit" value="${esc(r.unit)}">
         <button type="button" class="er-del" data-hdel="${i}">✕</button>
-      </div>`).join('') : `<div class="hint" style="margin:0">没有食材也行（比如零食、外卖）。</div>`;
+      </div>`).join('') : `<div class="hint" style="margin:0">不用填。想记用料就点下面「＋ 加一样」，数量、单位都随便写。</div>`;
 
   const body = `
     <div class="field"><label>哪天</label><input id="h_date" type="date" value="${esc(h.date)}"></div>
     <div class="field"><label>哪一餐</label>
       <div class="unit-chips" id="h_meals">${HIST_MEALS.map(([m,nm,ic])=>`<button type="button" class="uchip${m === meal ? ' on' : ''}" data-m="${m}">${ic} ${nm}</button>`).join('')}</div>
     </div>
-    <div class="field"><label>吃了什么</label><input id="h_name" type="text" value="${esc(h.name)}" placeholder="番茄炒蛋 / 一包薯片 / 一杯奶茶"></div>
-    <div class="field"><label>几份（人份）</label><input id="h_portion" type="number" min="0.5" step="0.5" value="${h.portion}"></div>
-    <div class="field"><label>从菜单里选（可选，选了自动带出食材）</label>
-      <select id="h_dish">${dishOpts}</select>
-      <div id="h_rcpBox" style="margin-top:9px;display:none">
-        <div class="hint" style="margin:0 0 6px">用哪个配方</div>
-        <div class="unit-chips" id="h_rcp"></div>
-      </div>
-    </div>
-    <div class="field"><label>用了哪些食材</label>
+    <div class="field"><label>吃了什么</label>
+      <input id="h_name" type="text" value="${esc(h.name)}" autocomplete="off" spellcheck="false"></div>
+    <div class="field"><label>几份（人份，不填按 1 算）</label>
+      <input id="h_portion" type="text" inputmode="decimal" value="${h.portion == null ? '' : h.portion}" autocomplete="off"></div>
+    <div class="field"><label>用了哪些（不用填）</label>
       <div id="h_items">${rowsHTML()}</div>
       <div style="height:9px"></div>
       <button type="button" class="btn small ghost" id="h_addrow">＋ 加一样</button>
     </div>
-    <div class="field"><label>顺手扣库存</label>
-      <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)">
-        <input id="h_deduct" type="checkbox" class="eat-ck" checked>按上面的数量从库存里扣掉
-      </label>
-      <div class="hint" id="h_deductHint" style="margin:7px 0 0"></div>
-    </div>
-    <div class="field"><label>备注（可选）</label><input id="h_note" type="text" value="${esc(h.note)}" placeholder="谁吃的、好不好吃"></div>`;
+    <div class="field"><label>备注（可选）</label><input id="h_note" type="text" value="${esc(h.note)}" autocomplete="off"></div>
+    <div class="hint" style="margin:0">记一顿只往「吃过的」里写一条，库存一点都不动。真要扣库存，去计划里点「🍽 已用膳」。</div>`;
 
-  const syncRcpChips = (mask)=>{
-    const d = (DB.dishes || []).find(x=>x.id === dishId);
-    const recs = d ? dishRecipes(d) : [];
-    const box = mask.querySelector('#h_rcpBox');
-    const wrap = mask.querySelector('#h_rcp');
-    if(recs.length > 1){
-      box.style.display = '';
-      if(!rcsPickOk(recs)) rcpName = recs[0].name;
-      wrap.innerHTML = recs.map(r=>`<button type="button" class="uchip${r.name === rcpName ? ' on' : ''}" data-r="${esc(r.name)}">${esc(r.name)} · ${round(recipeServings(r))} 人份</button>`).join('');
-    }else{
-      box.style.display = 'none';
-      rcpName = recs.length ? recs[0].name : '';
-    }
-    return recs;
-  };
-  function rcsPickOk(recs){ return !!recs.find(r=>r.name === rcpName); }
-
-  const syncHint = (mask)=>{
-    if(!rows.length){ mask.querySelector('#h_deductHint').textContent = '没有食材，就不动库存。'; return; }
-    let canN = 0;
-    rows.forEach(r=>{ if(Number(r.qty) > 0 && cutAmountInItemUnit(r.name, Number(r.qty) || 0, r.unit, findStockItem(r.name)) != null) canN++; });
-    mask.querySelector('#h_deductHint').textContent = canN ? `${canN} 样能在库存里对上并扣掉，其余只记账。` : '这些名字在库存里对不上单位，只会记账、不动库存。';
-  };
-  const rerenderRows = (mask)=>{
-    mask.querySelector('#h_items').innerHTML = rowsHTML();
-    syncHint(mask);
-  };
-  const fillFromDish = (mask, rescale)=>{
-    const d = (DB.dishes || []).find(x=>x.id === dishId);
-    if(!d){ fromDish = false; return; }
-    const recs = syncRcpChips(mask);
-    const r = recs.find(x=>x.name === rcpName) || recs[0];
-    const nm = mask.querySelector('#h_name');
-    if(!nm.value.trim() || fromDish) nm.value = d.name;
-    if(rescale && r && Array.isArray(r.ings)){
-      const per = normPortion(mask.querySelector('#h_portion').value);
-      const sv = recipeServings(r);
-      rows = r.ings.filter(i=>i && i.name && !isWaterIng(i.name)).map(i=>({
-        name: i.name,
-        qty: Math.round((Number(i.qty) || 0) * per / sv * 100) / 100,
-        unit: i.unit || 'g'
-      }));
-    }
-    fromDish = true;
-    rerenderRows(mask);
-  };
+  const rerenderRows = (mask)=>{ mask.querySelector('#h_items').innerHTML = rowsHTML(); };
 
   openSheet(old ? '改这一条' : '记一顿', body, [
     ...(old ? [{ label:'删除这条', cls:'ghost', onClick:()=>{ closeSheet(); dropHistory(old.id); } }] : []),
@@ -3627,25 +3639,33 @@ function openHistoryForm(id){
     { label:'保存', onClick:(mask)=>{
         const nm = (mask.querySelector('#h_name').value || '').trim();
         if(!nm){ toast('写一下吃了什么'); return; }
-        const dk = /^\d{4}-\d{2}-\d{2}$/.test(mask.querySelector('#h_date').value) ? mask.querySelector('#h_date').value : todayKey();
-        const portion = normPortion(mask.querySelector('#h_portion').value);
+        const dkv = String(mask.querySelector('#h_date').value || '');
+        const dk = /^\d{4}-\d{2}-\d{2}$/.test(dkv) ? dkv : todayKey();
+        const pRaw = String(mask.querySelector('#h_portion').value || '').trim();
+        const pNum = Number(pRaw);
+        const portion = (pRaw === '' || !isFinite(pNum) || pNum <= 0) ? 1 : Math.min(20, Math.round(pNum * 100) / 100);
         const note = (mask.querySelector('#h_note').value || '').trim().slice(0, 200);
-        const items = rows.filter(r=>String(r.name || '').trim()).map(r=>({
-          name: String(r.name).trim(), qty: Math.max(0, Number(r.qty) || 0), unit: String(r.unit || '').trim()
-        })).slice(0, 40);
-        let cutN = 0;
-        if(mask.querySelector('#h_deduct').checked){
-          items.forEach(it=>{ if(it.qty > 0 && cutStock(it.name, it.qty, it.unit).ok) cutN++; });
-        }
+        const rowEls = Array.from(mask.querySelectorAll('#h_items .eat-row'));
+        const items = rowEls.map(el=>{
+          const gv = k=>{ const i = el.querySelector('[data-hk="' + k + '"]'); return i ? String(i.value || '').trim() : ''; };
+          const nm0 = gv('name');
+          if(!nm0) return null;
+          const qTxt = gv('qty');
+          const qn = Number(qTxt);
+          const num = (qTxt !== '' && isFinite(qn) && qn >= 0) ? Math.round(qn * 100) / 100 : 0;
+          return { name: nm0, qty: num, unit: gv('unit'), qtxt: (qTxt !== '' && !isFinite(qn)) ? qTxt.slice(0, 20) : '' };
+        }).filter(Boolean).slice(0, 40);
         const rec = {
-          id: old ? old.id : uid(), date: dk, meal: meal, name: nm,
-          dishId: dishId || '', recipe: rcpName || '', portion: portion,
-          items: items, note: note, at: old ? (Number(old.at) || Date.now()) : Date.now()
+          id: old ? old.id : uid(), date: dk, meal: meal, where: where, name: nm,
+          dishId: old ? (old.dishId || '') : '', recipe: old ? (old.recipe || '') : '',
+          portion: portion, items: items, note: note,
+          at: old ? (Number(old.at) || Date.now()) : Date.now()
         };
         if(old) DB.history = (DB.history || []).map(x=>x.id === old.id ? rec : x);
         else DB.history = [rec].concat(DB.history || []);
+        state.planView = 'history';
         saveNow(); closeSheet(); renderAll();
-        toast(old ? '记录改好了' + (cutN ? '，库存按新数量又扣了 ' + cutN + ' 样' : '') : '记下了' + (cutN ? '，库存扣了 ' + cutN + ' 样' : ''));
+        toast(old ? '记录改好了' : '记下了，库存没动');
       } }
   ], {
     onMount:(mask)=>{
@@ -3653,17 +3673,7 @@ function openHistoryForm(id){
         const b = ev.target.closest('[data-m]');
         if(!b) return;
         meal = b.getAttribute('data-m');
-        [...mask.querySelectorAll('#h_meals .uchip')].forEach(x=>x.classList.toggle('on', x === b));
-      });
-      mask.querySelector('#h_dish').addEventListener('change', ev=>{
-        dishId = ev.target.value;
-        fillFromDish(mask, true);
-      });
-      mask.querySelector('#h_rcp').addEventListener('click', ev=>{
-        const b = ev.target.closest('[data-r]');
-        if(!b) return;
-        rcpName = b.getAttribute('data-r');
-        fillFromDish(mask, true);
+        Array.from(mask.querySelectorAll('#h_meals .uchip')).forEach(x=>x.classList.toggle('on', x === b));
       });
       mask.querySelector('#h_items').addEventListener('input', ev=>{
         const inp = ev.target.closest('[data-hk]');
@@ -3671,27 +3681,18 @@ function openHistoryForm(id){
         const rowEl = inp.closest('[data-hi]');
         const i = +rowEl.getAttribute('data-hi');
         if(!rows[i]) return;
-        rows[i][inp.getAttribute('data-hk')] = inp.getAttribute('data-hk') === 'qty' ? (inp.value === '' ? '' : Number(inp.value)) : inp.value;
-        fromDish = false;
-        syncHint(mask);
+        rows[i][inp.getAttribute('data-hk')] = inp.value;
       });
       mask.querySelector('#h_items').addEventListener('click', ev=>{
         const b = ev.target.closest('[data-hdel]');
         if(!b) return;
         rows.splice(+b.getAttribute('data-hdel'), 1);
-        fromDish = false;
         rerenderRows(mask);
       });
       mask.querySelector('#h_addrow').addEventListener('click', ()=>{
         rows.push({ name:'', qty:'', unit:'' });
-        fromDish = false;
         rerenderRows(mask);
       });
-      mask.querySelector('#h_portion').addEventListener('change', ()=>{
-        if(fromDish) fillFromDish(mask, true);
-      });
-      if(dishId) fillFromDish(mask, false);
-      syncHint(mask);
     }
   });
 }
@@ -3859,7 +3860,7 @@ function openEatenConfirm(dayKey, meal, id){
           d.it.qty = Math.max(0, Math.round(fromDim(v, d.it.unit) * 100) / 100);
         });
         const rec = {
-          id: uid(), date: dayKey, meal: meal, name: info.name,
+          id: uid(), date: dayKey, meal: meal, where: 'home', name: info.name,
           dishId: info.kind === 'dish' ? info.d.id : '',
           recipe: rcp ? rcp.name : '',
           portion: nEat, items: recorded, note: '', at: Date.now()
@@ -4174,13 +4175,57 @@ function pickedHas(id){ return isPicking() && state.pick.ids.indexOf(String(id))
 function startPick(dayKey, meal){
   const dk = dayKey || state.planDay || todayKey();
   const ml = MEAL_META[meal] ? meal : defaultMeal();
-  state.pick = { on:true, dayKey:dk, meal:ml, ids:[] };
+  state.pick = { on:true, mode:'plan', dayKey:dk, date:'', meal:ml, ids:[] };
   // 早餐先看主食，午餐/晚餐先看荤菜；分类侧栏还能自己换
   state.menuCat = (ml === 'breakfast') ? '主食' : '荤菜';
   state.menuSearch = '';
   const inp = $('#menuSearch'); if(inp) inp.value = '';
   renderPickBar();
   switchTab('menu');
+}
+/* 「吃过的 · 记一顿」走菜单挑菜：挑完确认就写一条历史，取消就回吃过的 */
+function startHistPick(dateKey, meal){
+  const dk = /^\d{4}-\d{2}-\d{2}$/.test(String(dateKey||'')) ? dateKey : todayKey();
+  const ml = HIST_MEAL_META[meal] ? meal : histDefaultMeal();
+  state.pick = { on:true, mode:'hist', dayKey:'', date:dk, meal:ml, ids:[] };
+  state.menuCat = (ml === 'breakfast') ? '主食' : '荤菜';
+  state.menuSearch = '';
+  const inp = $('#menuSearch'); if(inp) inp.value = '';
+  renderPickBar();
+  switchTab('menu');
+}
+/* 把挑中的菜写成「吃过的」记录：只记账，一点库存都不动 */
+function finishHistPick(ids){
+  const dk = state.pick.date || todayKey();
+  const ml = state.pick.meal || histDefaultMeal();
+  const recs = [];
+  (ids || []).forEach(id=>{
+    const key = String(id);
+    if(key.indexOf('p:') === 0){
+      const it = (DB.items || []).find(x=>'p:' + x.id === key);
+      if(it) recs.push({ id:uid(), date:dk, meal:ml, where:'home', name:it.name, dishId:'', recipe:'',
+        portion:1, items:[], note:'', premadeId:it.id, at:Date.now() });
+      return;
+    }
+    const d = (DB.dishes || []).find(x=>x.id === key);
+    if(!d) return;
+    const recs0 = dishRecipes(d);
+    const picked = ((pickRecipe(d) || {}).recipe) || recs0[0] || null;
+    const sv = picked ? recipeServings(picked) : 1;
+    const items = (picked && Array.isArray(picked.ings) ? picked.ings : [])
+      .filter(i=>i && i.name && !isWaterIng(i.name))
+      .map(i=>({ name:String(i.name).trim(), qty:Math.round((Number(i.qty) || 0) / sv * 100) / 100, unit:String(i.unit || 'g').trim() }));
+    recs.push({ id:uid(), date:dk, meal:ml, where:'home', name:d.name, dishId:d.id,
+      recipe:picked ? picked.name : '', portion:1, items:items, note:'', at:Date.now() });
+  });
+  state.pick = { on:false, mode:'plan', dayKey:'', date:'', meal:'', ids:[] };
+  renderPickBar();
+  if(!recs.length){ toast('没挑到能记的菜'); return; }
+  DB.history = recs.concat(DB.history || []);
+  state.planView = 'history';
+  saveNow();
+  switchTab('plan'); renderPlan();
+  toast('记上了 ' + recs.length + ' 道，库存没动');
 }
 function togglePick(id){
   if(!isPicking()) return;
@@ -4192,19 +4237,28 @@ function togglePick(id){
 }
 function cancelPick(){
   if(!isPicking()) return;
+  const hist = (state.pick.mode === 'hist');
   const dk = state.pick.dayKey;
-  state.pick = { on:false, dayKey:'', meal:'', ids:[] };
+  state.pick = { on:false, mode:'plan', dayKey:'', date:'', meal:'', ids:[] };
   renderPickBar();
+  if(hist){
+    state.planView = 'history';
+    switchTab('plan');
+    toast('什么都没记，回到吃过的');
+    return;
+  }
   state.planDay = dk;
   switchTab('plan');
   toast('什么都没加，回到计划');
 }
 function confirmPick(){
   if(!isPicking()) return;
-  const dk = state.pick.dayKey, ml = state.pick.meal, ids = state.pick.ids.slice();
+  const ids = state.pick.ids.slice();
   if(!ids.length){ toast('还没挑菜，点卡片右下角的 ＋'); return; }
+  if(state.pick.mode === 'hist'){ finishHistPick(ids); return; }
+  const dk = state.pick.dayKey, ml = state.pick.meal;
   ids.forEach(id=>putPlanEntry(dk, ml, id, 1));
-  state.pick = { on:false, dayKey:'', meal:'', ids:[] };
+  state.pick = { on:false, mode:'plan', dayKey:'', date:'', meal:'', ids:[] };
   state.planDay = dk; state.planMealAdd = ml;
   renderPickBar();
   saveNow();
@@ -4220,7 +4274,15 @@ function renderPickBar(){
   if(!on) return;
   const c = $('#pickCount'), tg = $('#pickTarget');
   if(c) c.textContent = state.pick.ids.length;
-  if(tg) tg.textContent = dayLabelOf(state.pick.dayKey) + ' · ' + mealNameOf(state.pick.meal);
+  if(tg){
+    if(state.pick.mode === 'hist'){
+      const d = state.pick.date || todayKey();
+      const mm = histDateLabel ? histDateLabel(d) : d;
+      tg.textContent = '吃过的 · ' + mm + ' · ' + ((HIST_MEAL_META[state.pick.meal] || {}).name || '');
+    }else{
+      tg.textContent = dayLabelOf(state.pick.dayKey) + ' · ' + mealNameOf(state.pick.meal);
+    }
+  }
 }
 
 /* ---------- 计划页的「＋ 加菜」：直接进菜单挑 ---------- */
@@ -5247,7 +5309,7 @@ function openItemForm(id){
   pendingItemImgT = f.imgT || '';
   const body = `
     <div class="field"><label>名称</label>
-      <input id="f_name" type="text" value="${esc(f.name)}" placeholder="叫它什么？鸡蛋 / 牛奶 / 薯片"></div>
+      <input id="f_name" type="text" value="${esc(f.name)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
     <div class="field"><label>数量</label>
       <div class="qtyrow">
         <input id="f_qty" type="number" step="any" value="${f.qty}" placeholder="数量">
@@ -5918,7 +5980,7 @@ function needValue(x){
 function ingRowHTML(x){
   return `<div class="ing-row" data-row>
     <div class="ir-top">
-      <input class="in-name" value="${esc(x.name)}" placeholder="食材名（可只写几个字）" autocomplete="off">
+      <input class="in-name in-plain" value="${esc(x.name)}" autocomplete="off" spellcheck="false">
       <button class="del" data-delrow>✕</button>
     </div>
     <div class="ir-bot">
@@ -6011,7 +6073,7 @@ function sugBox(){
   return sugEl;
 }
 function sugValues(el){
-  if(el.classList.contains('in-name')) return DB.items.map(i=>i.name).filter(Boolean);
+  if(el.classList.contains('in-plain')) return [];        // 名称框不弹「已有名称」，免得挡住输入法
   if(el.classList.contains('in-unit')) return Array.from(new Set(UNITS.concat(DB.items.map(i=>i.unit).filter(Boolean))));
   return [];
 }
@@ -6058,14 +6120,14 @@ function sugHide(){
 }
 document.addEventListener('input', e=>{
   const el = e.target;
-  if(el && el.matches && el.matches('.in-name,.in-unit')) sugShow(el);
+  if(el && el.matches && el.matches('.in-plain,.in-unit')) sugShow(el);
 });
 document.addEventListener('focusin', e=>{
   const el = e.target;
-  if(el && el.matches && el.matches('.in-name,.in-unit')) sugShow(el);
+  if(el && el.matches && el.matches('.in-plain,.in-unit')) sugShow(el);
 });
 document.addEventListener('focusout', e=>{
-  if(e.target && e.target.matches && e.target.matches('.in-name,.in-unit')) setTimeout(sugHide, 140);
+  if(e.target && e.target.matches && e.target.matches('.in-plain,.in-unit')) setTimeout(sugHide, 140);
 });
 window.addEventListener('scroll', ()=>{
   if(!sugEl || sugEl.style.display !== 'block') return;
@@ -6573,8 +6635,19 @@ function submitDish(id){
   recipes.forEach((r,i)=>{ if(!r.name) r.name = '配方' + (i+1); });
   const ings = recipes[0].ings;       // 旧字段留镜像，老逻辑/备份也能读
 
+  let renameMap = {}, renamed = 0;
   if(id){
     const d = DB.dishes.find(x=>x.id===id);
+    // 先记下旧配方名，保存后把计划里指向旧名的条目改到新名（只在旧名确实消失时才改）
+    const oldNames = dishRecipes(d).map(r=>r.name);
+    const newNames = recipes.map(r=>r.name);
+    const alive = {};
+    newNames.forEach(n=>{ alive[n] = 1; });
+    oldNames.forEach((n,i)=>{
+      const nn = newNames[i];
+      if(!n || !nn || n === nn || alive[n]) return;
+      renameMap[n] = nn;
+    });
     const oldImg = d.img || '';
     const oldT = String(d.imgT || '');
     const newT = pendingImgT || '';
@@ -6583,6 +6656,7 @@ function submitDish(id){
     else if(newT !== oldT){ delete d.imgTV; delete d.imgTAt; if(newT) touchImgT(d, newT); }
     if(premade) d.premade = true; else delete d.premade;
     if(oldImg && oldImg !== (pendingImg || '')) dropPhoto(oldImg);
+    renamed = retargetPlanRecipe(d.id, renameMap);
   }else{
     const row = {id:uid(), name, cat, time, rating, emoji, img:pendingImg, recipes, ings};
     if(pendingImg && pendingImgT) touchImgT(row, pendingImgT);
@@ -6592,7 +6666,8 @@ function submitDish(id){
   // 停在某个分类里保存时，如果菜的分类和当前分类不一致，就跟过去，别让刚建的菜“消失”
   if(state.menuCat !== '全部' && DISH_CATS.indexOf(cat) >= 0 && state.menuCat !== cat) state.menuCat = cat;
   save(); renderMenu(); renderPlanShop(); closeSheet();
-  toast(id ? '已保存' : '已添加到「' + cat + '」');
+  if(id && renamed > 0) toast('已保存 · 配方改名，' + renamed + ' 处计划跟着改了');
+  else toast(id ? '已保存' : '已添加到「' + cat + '」');
 }
 
 /* ---------- 批量粘贴购物清单 ---------- */
@@ -8286,7 +8361,7 @@ function onFab(){
   else if(state.tab === 'menu') openDishForm('');
   else if(state.tab === 'plan'){
     // 计划页的 ＋：在「吃过的」里是记一顿，在「计划」里是给这餐挑一道
-    if(state.planView === 'history'){ openHistoryForm(''); return; }
+    if(state.planView === 'history'){ openHistoryAdd(); return; }
     startPick(state.planDay || todayKey(), state.planMealAdd || defaultMeal());
   }
   else if(state.tab === 'shop') openShopExtra();
